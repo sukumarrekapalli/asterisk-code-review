@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "exit": 0,
+  "seconds": 1571,
+  "findings": 2,
+  "removed_by_antivirus": [
+    "config/initializers/logster.rb"
+  ]
+}

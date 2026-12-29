@@ -1,0 +1,44 @@
+[
+  {
+    "relevant_file": "src/sentry/api/paginator.py",
+    "start_line": 182,
+    "end_line": 184,
+    "issue_header": "P1 High \u00b7 Django QuerySet negative slicing crash",
+    "issue_content": "Using a negative start_offset with Django QuerySets (queryset[start_offset:stop]) raises ValueError because the ORM does not support negative indexing. This will crash when optimized_pagination is enabled and paginating backwards.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/paginator.py` lines 182-184: Using a negative start_offset with Django QuerySets (queryset[start_offset:stop]) raises ValueError because the ORM does not support negative indexing. This will crash when optimized_pagination is enabled and paginating backwards.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nstart_offset = max(0, offset)\nstop = start_offset + limit + extra\nresults = list(queryset[start_offset:stop])\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/api/paginator.py",
+    "start_line": 880,
+    "end_line": 886,
+    "issue_header": "P1 High \u00b7 Django QuerySet negative slicing crash in OptimizedCursorPaginator",
+    "issue_content": "Same as above. The OptimizedCursorPaginator explicitly allows negative offsets when enable_advanced_features is True, which will trigger the same Django ORM ValueError on backward pagination.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/paginator.py` lines 880-886: Same as above. The OptimizedCursorPaginator explicitly allows negative offsets when enable_advanced_features is True, which will trigger the same Django ORM ValueError on backward pagination.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif self.enable_advanced_features and cursor.offset < 0:\n    start_offset = max(0, cursor.offset)\n    stop = start_offset + limit + extra\n    results = list(queryset[start_offset:stop])\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/spans/buffer.py\n",
+    "start_line": 439,
+    "end_line": 440,
+    "issue_header": "P1 High \u00b7 TypeError when calculating segment size",
+    "issue_content": "The `zscan` command returns score-member pairs as `[score, member]`. The code unpacks this as `span, _`, making `span` a float (the score). Calling `len(span)` on a float raises a `TypeError`, crashing the segment flush process.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/spans/buffer.py` lines 439-440: The `zscan` command returns score-member pairs as `[score, member]`. The code unpacks this as `span, _`, making `span` a float (the score). Calling `len(span)` on a float raises a `TypeError`, crashing the segment flush process.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nfor key, (cursor, zscan_values) in zip(current_keys, results):\n    sizes[key] += sum(len(member) for _, member in zscan_values)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/api/paginator.py\n",
+    "start_line": 891,
+    "end_line": 891,
+    "issue_header": "P1 High \u00b7 Incorrect pagination boundary check with negative offsets",
+    "issue_content": "The condition `len(results) == offset + limit + extra` incorrectly includes `offset` in the length comparison. When paginating backwards with a negative offset, this sum becomes smaller than `limit + extra`, causing the condition to trigger prematurely or never. This breaks cursor-based pagination boundaries and can drop or duplicate results.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/paginator.py` line 891: The condition `len(results) == offset + limit + extra` incorrectly includes `offset` in the length comparison. When paginating backwards with a negative offset, this sum becomes smaller than `limit + extra`, causing the condition to trigger prematurely or never. This breaks cursor-based pagination boundaries and can drop or duplicate results.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nelif len(results) == limit + extra:\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/scripts/spans/add-buffer.lua",
+    "start_line": 30,
+    "end_line": 30,
+    "issue_header": "P2 Medium \u00b7 Reduced redirect loop limit may break deep trees",
+    "issue_content": "The segment tree redirect depth limit is reduced from 10,000 to 1,000. While this prevents infinite loops, it increases the risk of segment trees deeper than 1,000 spans failing to resolve their parent correctly, leading to orphaned segments.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/scripts/spans/add-buffer.lua` line 30: The segment tree redirect depth limit is reduced from 10,000 to 1,000. While this prevents infinite loops, it increases the risk of segment trees deeper than 1,000 spans failing to resolve their parent correctly, leading to orphaned segments.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nfor i = 0, 10000 do\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/spans/consumers/process/factory.py",
+    "start_line": 141,
+    "end_line": 141,
+    "issue_header": "P2 Medium \u00b7 Missing key error for end_timestamp_precise",
+    "issue_content": "Directly accessing val[\"end_timestamp_precise\"] will raise a KeyError if the incoming Kafka payload lacks this field (e.g., from older producers or during rollout). Should use .get() with a fallback or ensure schema enforcement.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/spans/consumers/process/factory.py` line 141: Directly accessing val[\"end_timestamp_precise\"] will raise a KeyError if the incoming Kafka payload lacks this field (e.g., from older producers or during rollout). Should use .get() with a fallback or ensure schema enforcement.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nend_timestamp_precise=val.get(\"end_timestamp_precise\", timestamp),\n```\n\n</details>"
+  }
+]

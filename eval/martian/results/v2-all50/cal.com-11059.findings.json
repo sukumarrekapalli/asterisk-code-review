@@ -1,0 +1,51 @@
+[
+  {
+    "relevant_file": "packages/app-store/_utils/oauth/refreshOAuthTokens.ts\n",
+    "start_line": 8,
+    "end_line": 15,
+    "issue_header": "P1 High \u00b7 Payload Mismatch & Unparsed Response Return",
+    "issue_content": "The function sends `calcomUserId` and `appSlug` as URLSearchParams, but the receiving webhook expects a JSON body with `userId`, `appSlug`, and `keys`. Additionally, it returns a raw `fetch` Response object when sync is enabled. Callers (e.g., Google Calendar service) expect parsed data (`res?.data`), which will be undefined on a Response object, causing token refresh to fail silently or crash.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/app-store/_utils/oauth/refreshOAuthTokens.ts` lines 8-15: The function sends `calcomUserId` and `appSlug` as URLSearchParams, but the receiving webhook expects a JSON body with `userId`, `appSlug`, and `keys`. Additionally, it returns a raw `fetch` Response object when sync is enabled. Callers (e.g., Google Calendar service) expect parsed data (`res?.data`), which will be undefined on a Response object, causing token refresh to fail silently or crash.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nconst response = await fetch(process.env.CALCOM_CREDENTIAL_SYNC_ENDPOINT, {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ userId, appSlug, keys: \"\" }), // Align with webhook schema\n});\nif (!response.ok) throw new Error(\"Sync endpoint failed\");\nreturn response.json(); // Return parsed data to match caller expectations\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/app-store/_utils/oauth/parseRefreshTokenResponse.ts\n",
+    "start_line": 8,
+    "end_line": 10,
+    "issue_header": "P1 High \u00b7 Invalid Zod Schema Keys",
+    "issue_content": "The computed property keys `[z.string().toString()]` and `[z.string().optional().toString()]` evaluate to literal strings `\"string()\"` and `\"string().optional()\"`. This will never match actual token response fields, causing the schema validation to fail or ignore expected properties.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/app-store/_utils/oauth/parseRefreshTokenResponse.ts` lines 8-10: The computed property keys `[z.string().toString()]` and `[z.string().optional().toString()]` evaluate to literal strings `\"string()\"` and `\"string().optional()\"`. This will never match actual token response fields, causing the schema validation to fail or ignore expected properties.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n// Remove dynamic keys or use catchall if additional fields are expected\n// access_token and expiry fields should be explicitly defined instead\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/app-store/_utils/oauth/parseRefreshTokenResponse.ts\n",
+    "start_line": 25,
+    "end_line": 27,
+    "issue_header": "P1 High \u00b7 Hardcoded Fake Refresh Token",
+    "issue_content": "If a refresh token is missing from the response, it is hardcoded to the literal string `\"refresh_token\"`. This will break downstream OAuth flows that attempt to use this fake token with the provider.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/app-store/_utils/oauth/parseRefreshTokenResponse.ts` lines 25-27: If a refresh token is missing from the response, it is hardcoded to the literal string `\"refresh_token\"`. This will break downstream OAuth flows that attempt to use this fake token with the provider.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n// Remove this block or throw an error. Hardcoding a literal string will invalidate the credential.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/app-store/googlecalendar/lib/CalendarService.ts\n",
+    "start_line": 97,
+    "end_line": 100,
+    "issue_header": "P1 High \u00b7 Incorrect Assignment of Zod Result Object",
+    "issue_content": "Line 97 assigns the entire Zod validation result object (containing `success`, `data`, `error`) to `key` instead of extracting `.data`. This corrupts the credential payload stored in the database and will cause crashes when downstream code expects a plain object.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/app-store/googlecalendar/lib/CalendarService.ts` lines 97-100: Line 97 assigns the entire Zod validation result object (containing `success`, `data`, `error`) to `key` instead of extracting `.data`. This corrupts the credential payload stored in the database and will cause crashes when downstream code expects a plain object.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nconst parsedKey = parseRefreshTokenResponse(googleCredentials, googleCredentialSchema);\nif (!parsedKey.success) throw new Error(\"Invalid token response\");\nawait prisma.credential.update({\n  where: { id: credential.id },\n  data: { key: parsedKey.data },\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "apps/web/pages/api/webhook/app-credential.ts\n",
+    "start_line": 57,
+    "end_line": 59,
+    "issue_header": "P2 Medium \u00b7 Unhandled Decryption & Parse Errors",
+    "issue_content": "`symmetricDecrypt` can throw if the key is invalid or the payload is malformed, and `JSON.parse` will throw on invalid JSON. Neither is wrapped in a try/catch, causing an unhandled exception that results in a 500 error instead of a proper validation response.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `apps/web/pages/api/webhook/app-credential.ts` lines 57-59: `symmetricDecrypt` can throw if the key is invalid or the payload is malformed, and `JSON.parse` will throw on invalid JSON. Neither is wrapped in a try/catch, causing an unhandled exception that results in a 500 error instead of a proper validation response.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nlet decryptedKeys;\ntry {\n  decryptedKeys = JSON.parse(symmetricDecrypt(reqBody.keys, process.env.CALCOM_APP_CREDENTIAL_ENCRYPTION_KEY || \"\"));\n} catch (err) {\n  return res.status(400).json({ message: \"Invalid or encrypted payload\" });\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "apps/web/pages/api/webhook/app-credential.ts\n",
+    "start_line": 31,
+    "end_line": 31,
+    "issue_header": "P2 Medium \u00b7 Unhandled Zod Validation Crash",
+    "issue_content": "Line 31 uses `.parse()` which throws a synchronous error on invalid input. This results in an unhandled 500 crash instead of returning a proper JSON error response to the caller. Should use `.safeParse()` or wrap in try/catch.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `apps/web/pages/api/webhook/app-credential.ts` line 31: Line 31 uses `.parse()` which throws a synchronous error on invalid input. This results in an unhandled 500 crash instead of returning a proper JSON error response to the caller. Should use `.safeParse()` or wrap in try/catch.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nconst parsed = appCredentialWebhookRequestBodySchema.safeParse(req.body);\nif (!parsed.success) return res.status(400).json({ message: \"Invalid payload\" });\nconst reqBody = parsed.data;\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/app-store/zoho-bigin/api/add.ts",
+    "start_line": 17,
+    "end_line": 17,
+    "issue_header": "P2 Medium \u00b7 Hardcoded redirect URI breaks dynamic routing",
+    "issue_content": "The diff explicitly replaces the dynamic `${appConfig.slug}` template literal with the hardcoded string `zoho-bigin`. This removes dynamic routing, making the file brittle and inconsistent with its own callback handler which still uses `${appConfig.slug}`. If the app config slug changes or this file is reused for another integration, the OAuth redirect will point to a non-existent endpoint.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/app-store/zoho-bigin/api/add.ts` line 17: The diff explicitly replaces the dynamic `${appConfig.slug}` template literal with the hardcoded string `zoho-bigin`. This removes dynamic routing, making the file brittle and inconsistent with its own callback handler which still uses `${appConfig.slug}`. If the app config slug changes or this file is reused for another integration, the OAuth redirect will point to a non-existent endpoint.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

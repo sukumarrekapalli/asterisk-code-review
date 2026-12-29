@@ -1,0 +1,16 @@
+[
+  {
+    "relevant_file": "public/app/features/alerting/unified/rule-list/components/RuleActionsButtons.V2.tsx",
+    "start_line": 53,
+    "end_line": 53,
+    "issue_header": "P1 High \u00b7 Incorrect hook invocation with undefined rule when ruler API is removed",
+    "issue_content": "The component comment explicitly states that ruler API requests are removed in the alert list view, meaning `rule` will be undefined in this path. However, `useRulerRuleAbility(rule, ...)` is still called unconditionally on line 53. Passing an undefined rule to a hook that expects a valid rule object can cause crashes or incorrect permission evaluation. This oversight is highlighted by the adjacent `useGrafanaPromRuleAbility` call (line 56), which correctly uses `skipToken` to handle missing data. The hook should either be guarded internally, use `skipToken` if supported, or be conditionally skipped.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `public/app/features/alerting/unified/rule-list/components/RuleActionsButtons.V2.tsx` line 53: The component comment explicitly states that ruler API requests are removed in the alert list view, meaning `rule` will be undefined in this path. However, `useRulerRuleAbility(rule, ...)` is still called unconditionally on line 53. Passing an undefined rule to a hook that expects a valid rule object can cause crashes or incorrect permission evaluation. This oversight is highlighted by the adjacent `useGrafanaPromRuleAbility` call (line 56), which correctly uses `skipToken` to handle missing data. The hook should either be guarded internally, use `skipToken` if supported, or be conditionally skipped.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "public/app/features/alerting/unified/rule-list/GrafanaGroupLoader.tsx\n",
+    "start_line": 68,
+    "end_line": 68,
+    "issue_header": "P2 Medium \u00b7 Potential Crash on Empty Groups Array",
+    "issue_content": "If the API returns an empty `groups` array, `promResponse.data.groups.at(0)` evaluates to `undefined`. The subsequent optional chaining `?.rules` also results in `undefined`, and calling `.map()` on `undefined` throws a TypeError. This will crash the component when no groups are returned.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `public/app/features/alerting/unified/rule-list/GrafanaGroupLoader.tsx` line 68: If the API returns an empty `groups` array, `promResponse.data.groups.at(0)` evaluates to `undefined`. The subsequent optional chaining `?.rules` also results in `undefined`, and calling `.map()` on `undefined` throws a TypeError. This will crash the component when no groups are returned.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n{promResponse.data.groups[0]?.rules?.map((promRule) => {\n```\n\n</details>"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "relevant_file": "services/src/main/java/org/keycloak/services/resources/admin/permissions/AdminPermissions.java",
+    "start_line": 86,
+    "end_line": 86,
+    "issue_header": "P1 High \u00b7 Unsafe cast to RealmModel crashes on group roles",
+    "issue_content": "The code casts role.getContainer() directly to RealmModel in the else branch, ignoring that roles can also belong to groups (GroupModel). When a removed role belongs to a group, this triggers a ClassCastException during permission cleanup. Use role.getContainer().getRealm() directly since ContainerModel defines it.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `services/src/main/java/org/keycloak/services/resources/admin/permissions/AdminPermissions.java` line 86: The code casts role.getContainer() directly to RealmModel in the else branch, ignoring that roles can also belong to groups (GroupModel). When a removed role belongs to a group, this triggers a ClassCastException during permission cleanup. Use role.getContainer().getRealm() directly since ContainerModel defines it.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "services/src/main/java/org/keycloak/services/resources/admin/permissions/ClientPermissionsV2.java",
+    "start_line": 217,
+    "end_line": 219,
+    "issue_header": "P1 High \u00b7 NullPointerException when fallback resource lookup returns null",
+    "issue_content": "AdminPermissionsSchema.SCHEMA.getResourceTypeResource() can return null if the 'all-clients' resource type has not been initialized or does not exist. If it does, line 219 calls findByResource(server, resource) on a null reference, causing an NPE before any permission evaluation occurs. Add a null check immediately after line 217 (e.g., `if (resource == null) return false;`).\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `services/src/main/java/org/keycloak/services/resources/admin/permissions/ClientPermissionsV2.java` lines 217-219: AdminPermissionsSchema.SCHEMA.getResourceTypeResource() can return null if the 'all-clients' resource type has not been initialized or does not exist. If it does, line 219 calls findByResource(server, resource) on a null reference, causing an NPE before any permission evaluation occurs. Add a null check immediately after line 217 (e.g., `if (resource == null) return false;`).\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "tests/base/src/test/java/org/keycloak/tests/admin/authz/fgap/PermissionClientTest.java",
+    "start_line": 162,
+    "end_line": 163,
+    "issue_header": "P2 Medium \u00b7 Incorrect assertion on client list size ignores injected realm clients",
+    "issue_content": "The test asserts hasSize(1) after calling findAll(), but the test setup injects another client (realmClient) via @InjectClient. This will cause an AssertionError because the list contains at least two clients. It should verify that myclient is present (e.g., hasItem(myclient)) instead of asserting a specific count.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `tests/base/src/test/java/org/keycloak/tests/admin/authz/fgap/PermissionClientTest.java` lines 162-163: The test asserts hasSize(1) after calling findAll(), but the test setup injects another client (realmClient) via @InjectClient. This will cause an AssertionError because the list contains at least two clients. It should verify that myclient is present (e.g., hasItem(myclient)) instead of asserting a specific count.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "services/src/main/java/org/keycloak/services/resources/admin/permissions/MgmtPermissionsV2.java",
+    "start_line": 64,
+    "end_line": 68,
+    "issue_header": "P2 Medium \u00b7 Unsafe lazy initialization of clientPermissions field",
+    "issue_content": "The double-checked locking pattern on the non-volatile `clientPermissions` field violates the Java Memory Model. If multiple threads access this instance concurrently, they may see a partially constructed object or stale values, leading to inconsistent state or crashes. Declare `clientPermissions` as `volatile` or synchronize the initialization block/method.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `services/src/main/java/org/keycloak/services/resources/admin/permissions/MgmtPermissionsV2.java` lines 64-68: The double-checked locking pattern on the non-volatile `clientPermissions` field violates the Java Memory Model. If multiple threads access this instance concurrently, they may see a partially constructed object or stale values, leading to inconsistent state or crashes. Declare `clientPermissions` as `volatile` or synchronize the initialization block/method.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

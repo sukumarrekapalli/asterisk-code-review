@@ -1,0 +1,44 @@
+[
+  {
+    "relevant_file": "db/migrate/20150818190757_create_embeddable_hosts.rb",
+    "start_line": 25,
+    "end_line": 25,
+    "issue_header": "P1 High \u00b7 SQL Injection",
+    "issue_content": "Direct interpolation of the site setting value `h` into an SQL query string allows attackers to inject malicious SQL if they control the embeddable hosts list.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `db/migrate/20150818190757_create_embeddable_hosts.rb` line 25: Direct interpolation of the site setting value `h` into an SQL query string allows attackers to inject malicious SQL if they control the embeddable hosts list.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nActiveRecord::Base.connection.execute(\"INSERT INTO embeddable_hosts (host, category_id, created_at, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)\", h, category_id)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/controllers/admin/embedding_controller.rb",
+    "start_line": 9,
+    "end_line": 11,
+    "issue_header": "P1 High \u00b7 Update Action Does Not Persist Changes",
+    "issue_content": "The `update` action renders the unchanged `@embedding` object instead of saving any modifications sent from the frontend. Admin changes to embedding settings will be silently ignored. Additionally, it incorrectly references `EmbeddableHostSerializer` instead of `EmbeddingSerializer`.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/controllers/admin/embedding_controller.rb` lines 9-11: The `update` action renders the unchanged `@embedding` object instead of saving any modifications sent from the frontend. Admin changes to embedding settings will be silently ignored. Additionally, it incorrectly references `EmbeddableHostSerializer` instead of `EmbeddingSerializer`.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ndef update\n  # TODO: Implement persistence logic for embedding settings\n  render_serialized(@embedding, EmbeddingSerializer, root: 'embedding', rest_serializer: true)\nend\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/controllers/admin/embeddable_hosts_controller.rb",
+    "start_line": 23,
+    "end_line": 24,
+    "issue_header": "P1 High \u00b7 Crash on Missing Parameters",
+    "issue_content": "Accessing `params[:embeddable_host][:host]` without verifying the existence of `params[:embeddable_host]` will raise a `NoMethodError` if the parameter is omitted or nil.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/controllers/admin/embeddable_hosts_controller.rb` lines 23-24: Accessing `params[:embeddable_host][:host]` without verifying the existence of `params[:embeddable_host]` will raise a `NoMethodError` if the parameter is omitted or nil.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nhost.host = params.dig(:embeddable_host, :host)\nhost.category_id = params.dig(:embeddable_host, :category_id)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/javascripts/admin/components/embeddable-host.js.es6",
+    "start_line": 26,
+    "end_line": 26,
+    "issue_header": "P2 Medium \u00b7 Potential Crash on Null Category",
+    "issue_content": "Accessing `this.get('host.category.id')` will throw a JavaScript error if `host.category` is null or undefined. Use optional chaining or a safe accessor to prevent crashes during edit initialization.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/javascripts/admin/components/embeddable-host.js.es6` line 26: Accessing `this.get('host.category.id')` will throw a JavaScript error if `host.category` is null or undefined. Use optional chaining or a safe accessor to prevent crashes during edit initialization.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nthis.set('categoryId', this.get('host.category.id') || null);\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/javascripts/admin/components/embeddable-host.js.es6\n",
+    "start_line": 13,
+    "end_line": 15,
+    "issue_header": "P2 Medium \u00b7 Invalid Decorator Stacking",
+    "issue_content": "The `_focusOnInput` method stacks both `@on('didInsertElement')` and `@observes('editing')` decorators. Ember does not support stacking these decorators on the same method, which will cause a runtime error or unpredictable behavior when the component initializes or when `editing` changes.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/javascripts/admin/components/embeddable-host.js.es6` lines 13-15: The `_focusOnInput` method stacks both `@on('didInsertElement')` and `@observes('editing')` decorators. Ember does not support stacking these decorators on the same method, which will cause a runtime error or unpredictable behavior when the component initializes or when `editing` changes.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n@on('didInsertElement')\n_focusOnInput() {\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/models/topic_embed.rb\n",
+    "start_line": 36,
+    "end_line": 43,
+    "issue_header": "P2 Medium \u00b7 Potential Missing Category Assignment",
+    "issue_content": "When `EmbeddableHost.record_for_host(url)` returns `false` (no matching host found), `eh.try(:category_id)` evaluates to `nil`. This passes a nil category to `PostCreator`, which may create a post without an assigned category. If the database enforces a NOT NULL constraint on topic categories, this will cause a save failure.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/models/topic_embed.rb` lines 36-43: When `EmbeddableHost.record_for_host(url)` returns `false` (no matching host found), `eh.try(:category_id)` evaluates to `nil`. This passes a nil category to `PostCreator`, which may create a post without an assigned category. If the database enforces a NOT NULL constraint on topic categories, this will cause a save failure.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\neh = EmbeddableHost.record_for_host(url)\ncategory_id = eh.present? ? eh.category_id : SiteSetting.uncategorized_category_id\n\ncreator = PostCreator.new(user,\n                          title: title,\n                          raw: absolutize_urls(url, contents),\n                          skip_validations: true,\n                          cook_method: Post.cook_methods[:raw_html],\n                        category: category_id)\n```\n\n</details>"
+  }
+]

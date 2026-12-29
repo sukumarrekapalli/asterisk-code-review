@@ -1,0 +1,30 @@
+[
+  {
+    "relevant_file": "services/src/main/java/org/keycloak/forms/login/freemarker/model/RecoveryAuthnCodeInputLoginBean.java\n",
+    "start_line": 17,
+    "end_line": 19,
+    "issue_header": "P1 High \u00b7 Crash on missing credential",
+    "issue_content": "The code calls .get() on an Optional without checking if it is present. If a user attempts to log in via recovery codes but does not have the credential configured (or it was deleted), this will throw a NoSuchElementException, resulting in a 500 error during login instead of a graceful failure or redirect.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `services/src/main/java/org/keycloak/forms/login/freemarker/model/RecoveryAuthnCodeInputLoginBean.java` lines 17-19: The code calls .get() on an Optional without checking if it is present. If a user attempts to log in via recovery codes but does not have the credential configured (or it was deleted), this will throw a NoSuchElementException, resulting in a 500 error during login instead of a graceful failure or redirect.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nOptional<CredentialModel> credentialModelOpt = RecoveryAuthnCodesUtils.getCredential(user);\nif (!credentialModelOpt.isPresent()) {\n    throw new IllegalStateException(\"Recovery codes credential not found for user\");\n}\n\nRecoveryAuthnCodesCredentialModel recoveryCodeCredentialModel = RecoveryAuthnCodesCredentialModel.createFromCredentialModel(credentialModelOpt.get());\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "testsuite/integration-arquillian/servers/auth-server/services/testsuite-providers/src/main/java/org/keycloak/testsuite/federation/BackwardsCompatibilityUserStorage.java",
+    "start_line": 235,
+    "end_line": 235,
+    "issue_header": "P1 High \u00b7 NullPointerExcecution in getCredentials when user is not in storage map",
+    "issue_content": "getMyUser() returns null if the requested user does not exist in the test provider's internal `users` map. Accessing myUser.recoveryCodes on line 235 without a null check will throw a NullPointerException, crashing credential lookups for unknown users during authentication flows.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `testsuite/integration-arquillian/servers/auth-server/services/testsuite-providers/src/main/java/org/keycloak/testsuite/federation/BackwardsCompatibilityUserStorage.java` line 235: getMyUser() returns null if the requested user does not exist in the test provider's internal `users` map. Accessing myUser.recoveryCodes on line 235 without a null check will throw a NullPointerException, crashing credential lookups for unknown users during authentication flows.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "server-spi-private/src/main/java/org/keycloak/utils/CredentialHelper.java\n",
+    "start_line": 123,
+    "end_line": 123,
+    "issue_header": "P2 Medium \u00b7 Empty credential ID may cause persistence issues",
+    "issue_content": "Passing an empty string (\"\") as the credential ID to UserCredentialModel is unsafe. Keycloak's credential manager typically expects null for new credentials to auto-generate a valid UUID, or a pre-generated ID. An empty string may cause database constraint violations or duplicate credential entries.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `server-spi-private/src/main/java/org/keycloak/utils/CredentialHelper.java` line 123: Passing an empty string (\"\") as the credential ID to UserCredentialModel is unsafe. Keycloak's credential manager typically expects null for new credentials to auto-generate a valid UUID, or a pre-generated ID. An empty string may cause database constraint violations or duplicate credential entries.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nUserCredentialModel recoveryCodesCredential = new UserCredentialModel(null, credentialModel.getType(), recoveryCodesJson);\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/federation/storage/BackwardsCompatibilityUserStorageTest.java",
+    "start_line": 407,
+    "end_line": 436,
+    "issue_header": "P2 Medium \u00b7 Hardcoded username in setupRecoveryKeysForUserWithRequiredAction ignores method parameter",
+    "issue_content": "The helper method takes a userId parameter but hardcodes \"otp1\" when calling testAppHelper.startLogin(). This breaks the method's contract and will cause login failures or incorrect behavior if reused with any other user ID. It should extract the username from userRep.getUsername() or accept a username parameter.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/federation/storage/BackwardsCompatibilityUserStorageTest.java` lines 407-436: The helper method takes a userId parameter but hardcodes \"otp1\" when calling testAppHelper.startLogin(). This breaks the method's contract and will cause login failures or incorrect behavior if reused with any other user ID. It should extract the username from userRep.getUsername() or accept a username parameter.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

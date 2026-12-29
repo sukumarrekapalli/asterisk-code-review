@@ -1,0 +1,37 @@
+[
+  {
+    "relevant_file": "services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java",
+    "start_line": 1050,
+    "end_line": 1052,
+    "issue_header": "P1 High \u00b7 Potential NullPointerException on SPI provider lookup",
+    "issue_content": "session.getProvider(TokenContextEncoderProvider.class) can return null if the TokenContextEncoderSpi is not loaded or registered in the current KeycloakSession environment (e.g., certain embedded tests, missing modules, or runtime classpath issues). The subsequent calls to encoder.getTokenContextFromClientSessionContext() and encoder.encodeTokenId() will throw a NullPointerException. A null check or fallback mechanism is required before using the provider.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `services/src/main/java/org/keycloak/protocol/oidc/TokenManager.java` lines 1050-1052: session.getProvider(TokenContextEncoderProvider.class) can return null if the TokenContextEncoderSpi is not loaded or registered in the current KeycloakSession environment (e.g., certain embedded tests, missing modules, or runtime classpath issues). The subsequent calls to encoder.getTokenContextFromClientSessionContext() and encoder.encodeTokenId() will throw a NullPointerException. A null check or fallback mechanism is required before using the provider.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/StandardTokenExchangeProvider.java",
+    "start_line": 237,
+    "end_line": 237,
+    "issue_header": "P1 High \u00b7 Grant type value format mismatch causes incorrect token ID encoding",
+    "issue_content": "Line 237 stores the full grant type URN (OAuth2Constants.TOKEN_EXCHANGE_GRANT_TYPE) in the client session context attribute, but DefaultTokenContextEncoderProvider.getTokenContextFromClientSessionContext expects a 2-character shortcut when calling OAuth2GrantType.fromShortcut(). This causes the encoder to fail matching the grant type and default to UNKNOWN (\"un\"), resulting in access token IDs that incorrectly encode the grant type instead of the intended token exchange shortcut.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `services/src/main/java/org/keycloak/protocol/oidc/tokenexchange/StandardTokenExchangeProvider.java` line 237: Line 237 stores the full grant type URN (OAuth2Constants.TOKEN_EXCHANGE_GRANT_TYPE) in the client session context attribute, but DefaultTokenContextEncoderProvider.getTokenContextFromClientSessionContext expects a 2-character shortcut when calling OAuth2GrantType.fromShortcut(). This causes the encoder to fail matching the grant type and default to UNKNOWN (\"un\"), resulting in access token IDs that incorrectly encode the grant type instead of the intended token exchange shortcut.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "services/src/main/java/org/keycloak/protocol/oidc/encode/AccessTokenContext.java\n",
+    "start_line": 73,
+    "end_line": 73,
+    "issue_header": "P2 Medium \u00b7 Copy-paste error in null check",
+    "issue_content": "The constructor checks `grantType` twice instead of validating `rawTokenId`. If `rawTokenId` is null, it will be silently assigned to the field, potentially causing a NullPointerException or generating an invalid token ID later.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `services/src/main/java/org/keycloak/protocol/oidc/encode/AccessTokenContext.java` line 73: The constructor checks `grantType` twice instead of validating `rawTokenId`. If `rawTokenId` is null, it will be silently assigned to the field, potentially causing a NullPointerException or generating an invalid token ID later.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nObjects.requireNonNull(rawTokenId, \"Null rawTokenId not allowed\");\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/AssertEvents.java\n",
+    "start_line": 483,
+    "end_line": 483,
+    "issue_header": "P2 Medium \u00b7 Incorrect substring indices and inverted logic in test matcher",
+    "issue_content": "The test helper `isAccessTokenId` uses `substring(3, 5)` which extracts characters at indices 3 and 4 (the last char of token type and first char of grant type). It should be `substring(4, 6)`. Additionally, the condition `if (matches) return false;` is inverted; it should return `false` when it does *not* match. This will cause tests to pass incorrectly or fail unexpectedly.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/AssertEvents.java` line 483: The test helper `isAccessTokenId` uses `substring(3, 5)` which extracts characters at indices 3 and 4 (the last char of token type and first char of grant type). It should be `substring(4, 6)`. Additionally, the condition `if (matches) return false;` is inverted; it should return `false` when it does *not* match. This will cause tests to pass incorrectly or fail unexpectedly.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif (!items[0].substring(4, 6).equals(expectedGrantShortcut)) return false;\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "services/src/main/java/org/keycloak/protocol/oidc/grants/RefreshTokenGrantTypeFactory.java",
+    "start_line": 33,
+    "end_line": 43,
+    "issue_header": "P2 Medium \u00b7 Grant type shortcut \"rt\" conflicts with token type shortcut",
+    "issue_content": "The factory defines GRANT_SHORTCUT = \"rt\", which directly collides with TokenType.REGULAR(\"rt\") used in the access token ID encoding scheme. Since the encoded ID format relies on fixed character positions (session type at 0-1, token type at 2-3, grant type at 4-5), using \"rt\" for both token type and grant type breaks the documented convention and creates ambiguity during decoding or parsing of the token ID.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `services/src/main/java/org/keycloak/protocol/oidc/grants/RefreshTokenGrantTypeFactory.java` lines 33-43: The factory defines GRANT_SHORTCUT = \"rt\", which directly collides with TokenType.REGULAR(\"rt\") used in the access token ID encoding scheme. Since the encoded ID format relies on fixed character positions (session type at 0-1, token type at 2-3, grant type at 4-5), using \"rt\" for both token type and grant type breaks the documented convention and creates ambiguity during decoding or parsing of the token ID.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "relevant_file": "app/controllers/uploads_controller.rb\n",
+    "start_line": 72,
+    "end_line": 72,
+    "issue_header": "P1 High \u00b7 Nil tempfile passed to upload creation",
+    "issue_content": "If FileHelper.download fails, tempfile becomes nil. The code skips the downsizing block but proceeds to call Upload.create_for with a nil tempfile on line 72, which will likely cause a crash or validation error downstream.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/controllers/uploads_controller.rb` line 72: If FileHelper.download fails, tempfile becomes nil. The code skips the downsizing block but proceeds to call Upload.create_for with a nil tempfile on line 72, which will likely cause a crash or validation error downstream.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nreturn render_404 unless tempfile\nupload = Upload.create_for(current_user.id, tempfile, filename, tempfile.size, content_type: content_type, image_type: type)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/controllers/uploads_controller.rb\n",
+    "start_line": 67,
+    "end_line": 69,
+    "issue_header": "P2 Medium \u00b7 Ignored downsize return value",
+    "issue_content": "The return value of OptimizedImage.downsize is ignored in the while loop. If downsizing fails or does not reduce the file size, the loop will waste time retrying up to 5 times without breaking or logging the failure.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/controllers/uploads_controller.rb` lines 67-69: The return value of OptimizedImage.downsize is ignored in the while loop. If downsizing fails or does not reduce the file size, the loop will waste time retrying up to 5 times without breaking or logging the failure.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nbreak unless OptimizedImage.downsize(tempfile.path, tempfile.path, \"80%\", allow_animation: SiteSetting.allow_animated_thumbnails)\n  attempt -= 1\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/models/optimized_image.rb\n",
+    "start_line": 145,
+    "end_line": 151,
+    "issue_header": "P2 Medium \u00b7 Duplicate Method Definition",
+    "issue_content": "The class defines `downsize` twice (lines 145 and 149). In Ruby, the second definition completely overwrites the first. This breaks backward compatibility for any existing callers passing `(from, to, max_width, max_height)` and creates confusing code. Remove the outdated signature or rename it if both are needed.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/models/optimized_image.rb` lines 145-151: The class defines `downsize` twice (lines 145 and 149). In Ruby, the second definition completely overwrites the first. This breaks backward compatibility for any existing callers passing `(from, to, max_width, max_height)` and creates confusing code. Remove the outdated signature or rename it if both are needed.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ndef self.downsize(from, to, dimensions, opts={})\n  optimize(\"downsize\", from, to, dimensions, opts)\nend\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/javascripts/discourse/lib/utilities.js\n",
+    "start_line": 182,
+    "end_line": 182,
+    "issue_header": "P2 Medium \u00b7 Hardcoded client-side size limit",
+    "issue_content": "The frontend hardcodes the maximum upload size to 10MB instead of reading from SiteSettings. This decouples the client from admin configuration and requires a frontend rebuild to change limits.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/javascripts/discourse/lib/utilities.js` line 182: The frontend hardcodes the maximum upload size to 10MB instead of reading from SiteSettings. This decouples the client from admin configuration and requires a frontend rebuild to change limits.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nvar maxSizeKB = Discourse.SiteSettings['max_image_size_kb'] || 10 * 1024;\n```\n\n</details>"
+  }
+]

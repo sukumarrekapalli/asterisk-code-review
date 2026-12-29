@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "pkg/api/webassets/webassets.go\n",
+    "start_line": 48,
+    "end_line": 49,
+    "issue_header": "P2 Medium \u00b7 Missing Re-check After Write Lock",
+    "issue_content": "When multiple goroutines concurrently find the cache empty, they will all acquire the write lock sequentially and proceed to compute/assign instead of returning the already-populated cache. This leads to redundant computation and unnecessary lock contention. A re-check is needed immediately after acquiring the write lock.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/api/webassets/webassets.go` lines 48-49: When multiple goroutines concurrently find the cache empty, they will all acquire the write lock sequentially and proceed to compute/assign instead of returning the already-populated cache. This leads to redundant computation and unnecessary lock contention. A re-check is needed immediately after acquiring the write lock.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nentryPointAssetsCacheMu.Lock()\ndefer entryPointAssetsCacheMu.Unlock()\nif entryPointAssetsCache != nil {\n\treturn entryPointAssetsCache, nil\n}\n```\n\n</details>"
+  }
+]

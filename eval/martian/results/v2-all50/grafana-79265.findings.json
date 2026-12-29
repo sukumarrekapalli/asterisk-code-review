@@ -1,0 +1,23 @@
+[
+  {
+    "relevant_file": "pkg/services/anonymous/anonimpl/client.go",
+    "start_line": 44,
+    "end_line": 46,
+    "issue_header": "P1 High \u00b7 Anonymous authentication blocked entirely when device limit is reached",
+    "issue_content": "When `TagDevice` returns `ErrDeviceLimitReached`, line 46 causes `Authenticate` to return `nil, err`, completely blocking anonymous login for all new users. Since the code only allows refreshing existing devices (via `updateDevice`) and provides no eviction mechanism, hitting the limit effectively DoSes anonymous access until manual cleanup or configuration changes occur.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/services/anonymous/anonimpl/client.go` lines 44-46: When `TagDevice` returns `ErrDeviceLimitReached`, line 46 causes `Authenticate` to return `nil, err`, completely blocking anonymous login for all new users. Since the code only allows refreshing existing devices (via `updateDevice`) and provides no eviction mechanism, hitting the limit effectively DoSes anonymous access until manual cleanup or configuration changes occur.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "pkg/services/anonymous/anonimpl/anonstore/database.go\n",
+    "start_line": 95,
+    "end_line": 97,
+    "issue_header": "P2 Medium \u00b7 Misleading Error Return",
+    "issue_content": "updateDevice returns ErrDeviceLimitReached when rowsAffected is 0, but this can also occur if the device record is stale or missing. Callers will incorrectly interpret this as a global limit being hit rather than a specific device lookup failure.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/services/anonymous/anonimpl/anonstore/database.go` lines 95-97: updateDevice returns ErrDeviceLimitReached when rowsAffected is 0, but this can also occur if the device record is stale or missing. Callers will incorrectly interpret this as a global limit being hit rather than a specific device lookup failure.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif rowsAffected == 0 {\n    return fmt.Errorf(\"device not found or stale\")\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "pkg/services/anonymous/anonimpl/anonstore/database.go",
+    "start_line": 109,
+    "end_line": 117,
+    "issue_header": "P2 Medium \u00b7 TOCTOU race condition bypasses device limit",
+    "issue_content": "The check `if count >= s.deviceLimit` at line 115 is not atomic with the subsequent INSERT operation. Under concurrent load, multiple requests can read `count < limit`, both proceed to insert new devices, and exceed the configured limit. A database-level unique constraint or distributed lock is required to enforce this limit reliably.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/services/anonymous/anonimpl/anonstore/database.go` lines 109-117: The check `if count >= s.deviceLimit` at line 115 is not atomic with the subsequent INSERT operation. Under concurrent load, multiple requests can read `count < limit`, both proceed to insert new devices, and exceed the configured limit. A database-level unique constraint or distributed lock is required to enforce this limit reliably.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "app/serializers/user_serializer.rb\n",
+    "start_line": 144,
+    "end_line": 144,
+    "issue_header": "P2 Medium \u00b7 Potential Crash on Nil Hostname",
+    "issue_content": "If `Discourse.current_hostname` returns `nil`, calling `.split('.')` on line 144 will raise a NoMethodError. This could occur in development, testing, or misconfigured environments where the instance hostname isn't explicitly set.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/serializers/user_serializer.rb` line 144: If `Discourse.current_hostname` returns `nil`, calling `.split('.')` on line 144 will raise a NoMethodError. This could occur in development, testing, or misconfigured environments where the instance hostname isn't explicitly set.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nelsif discourse_host && (website_host.split('.').length == discourse_host.split('.').length) && discourse_host.split('.').length > 2\n```\n\n</details>"
+  }
+]

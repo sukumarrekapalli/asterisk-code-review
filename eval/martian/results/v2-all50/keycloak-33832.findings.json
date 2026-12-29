@@ -1,0 +1,23 @@
+[
+  {
+    "relevant_file": "authz/client/src/main/java/org/keycloak/authorization/client/util/crypto/AuthzClientCryptoProvider.java",
+    "start_line": 62,
+    "end_line": 66,
+    "issue_header": "P0 Critical \u00b7 Incorrect exception handling in getBouncyCastleProvider causes compilation error",
+    "issue_content": "KeyStore.getInstance(String) throws NoSuchAlgorithmException, but the catch block only catches KeyStoreException. This results in a compilation error because the unchecked exception escapes the method which does not declare it. It should catch NoSuchAlgorithmException or declare it in the method signature.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `authz/client/src/main/java/org/keycloak/authorization/client/util/crypto/AuthzClientCryptoProvider.java` lines 62-66: KeyStore.getInstance(String) throws NoSuchAlgorithmException, but the catch block only catches KeyStoreException. This results in a compilation error because the unchecked exception escapes the method which does not declare it. It should catch NoSuchAlgorithmException or declare it in the method signature.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "authz/client/src/main/java/org/keycloak/authorization/client/util/crypto/AuthzClientCryptoProvider.java",
+    "start_line": 198,
+    "end_line": 200,
+    "issue_header": "P1 High \u00b7 getKeyStore throws undeclared NoSuchAlgorithmException",
+    "issue_content": "The method declares throws KeyStoreException, NoSuchProviderException but calls KeyStore.getInstance(format.name()), which throws NoSuchAlgorithmException. This will cause a compilation error as the thrown exception is not declared in the override's throws clause.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `authz/client/src/main/java/org/keycloak/authorization/client/util/crypto/AuthzClientCryptoProvider.java` lines 198-200: The method declares throws KeyStoreException, NoSuchProviderException but calls KeyStore.getInstance(format.name()), which throws NoSuchAlgorithmException. This will cause a compilation error as the thrown exception is not declared in the override's throws clause.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "common/src/main/java/org/keycloak/common/crypto/CryptoIntegration.java",
+    "start_line": 56,
+    "end_line": 58,
+    "issue_header": "P2 Medium \u00b7 Non-deterministic provider selection when multiple providers share the same order priority",
+    "issue_content": "The sorting logic `.sorted(Comparator.comparingInt(CryptoProvider::order).reversed())` uses a stable sort, meaning providers with identical `order()` values retain their original ServiceLoader iteration order. Since `DefaultCryptoProvider`, `WildFlyElytronProvider`, `FIPS1402Provider`, and the new `AuthzClientCryptoProvider` all return `200`, the selected provider depends entirely on classpath/file-system ordering, which is non-deterministic across environments. This can cause flaky test results or inconsistent production behavior when multiple providers are present.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `common/src/main/java/org/keycloak/common/crypto/CryptoIntegration.java` lines 56-58: The sorting logic `.sorted(Comparator.comparingInt(CryptoProvider::order).reversed())` uses a stable sort, meaning providers with identical `order()` values retain their original ServiceLoader iteration order. Since `DefaultCryptoProvider`, `WildFlyElytronProvider`, `FIPS1402Provider`, and the new `AuthzClientCryptoProvider` all return `200`, the selected provider depends entirely on classpath/file-system ordering, which is non-deterministic across environments. This can cause flaky test results or inconsistent production behavior when multiple providers are present.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

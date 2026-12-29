@@ -1,0 +1,67 @@
+# Asterisk as a GitLab webhook server on one machine.
+#   cp .env.example .env   # fill it in
+#   docker compose up -d
+# Then add a webhook in GitLab pointing at http(s)://<this host>:3000/webhook (see docs/setup.md).
+services:
+  # The data volume starts out owned by root; give it to the user the server runs as.
+  init-data:
+    image: busybox:1.37
+    command: ["sh", "-c", "chown -R 10001:10001 /data"]
+    volumes:
+      - asterisk-data:/data
+  asterisk:
+    image: ghcr.io/sukumarrekapalli/asterisk-code-review:latest
+    # or build it yourself:
+    # build: { context: ../../reviewer, dockerfile: docker/Dockerfile, target: gitlab_webhook }
+    restart: unless-stopped
+    depends_on:
+      init-data:
+        condition: service_completed_successfully
+    env_file: .env
+    environment:
+      CONFIG__GIT_PROVIDER: gitlab
+      GITLAB__AUTH_TYPE: private_token
+      GITLAB__PR_COMMANDS: '["/review"]'
+      GITLAB__HANDLE_PUSH_TRIGGER: "true"
+      GITLAB__PUSH_COMMANDS: '["/review"]'
+      CONFIG__FALLBACK_MODELS: "[]"
+      CONFIG__AI_TIMEOUT: "600"
+      CONFIG__TEMPERATURE: "0.2"
+      CONFIG__BOT_DISPLAY_NAME: "Asterisk"
+      LITELLM_OFFLINE_MODE: "true"
+      PR_REVIEWER__REQUIRE_MERGE_RECOMMENDATION: "true"
+      PR_REVIEWER__NUM_MAX_FINDINGS: "8"
+      PR_REVIEWER__ENABLE_HELP_TEXT: "false"
+      STACK_REVIEW__ENABLED: "true"
+      STACK_REVIEW__REVIEW_PASSES: "2"
+      STACK_REVIEW__PASS_FOCUS: "edges"
+      STACK_REVIEW__EXTRA_PASS_FINDINGS_ONLY: "true"
+      STACK_REVIEW__HUNT: "true"
+      STACK_REVIEW__VERIFY_MODE: "refute"
+      STACK_REVIEW__VERIFY_RETRY_REFUTED: "2"
+      STACK_REVIEW__VERIFY_PREFIX_CACHE: "true"
+      STACK_REVIEW__KEEP_CONFIRMED_BELOW: "true"
+      STACK_REVIEW__MIN_SEVERITY: "P2"
+      STACK_REVIEW__MAX_COMMENTS: "12"
+      STACK_REVIEW__RULES: "true"
+      STACK_REVIEW__CODE_CONTEXT: "true"
+      STACK_REVIEW__INVESTIGATE: "true"
+      STACK_REVIEW__DB_PATH: /data/asterisk.db
+      CONFIG__REPO_CONTEXT_FILES: '["AGENTS.md", "CLAUDE.md"]'
+      HOME: /home/pragent
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - asterisk-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g
+      - /home/pragent
+      - /app/pr-agent-outputs
+    user: "10001:10001"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+volumes:
+  asterisk-data:

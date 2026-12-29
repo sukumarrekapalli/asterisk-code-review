@@ -1,0 +1,37 @@
+[
+  {
+    "relevant_file": "app/models/topic_embed.rb\n",
+    "start_line": 48,
+    "end_line": 50,
+    "issue_header": "P1 High \u00b7 Security Vulnerability: SSRF",
+    "issue_content": "TopicEmbed.import_remote uses open(url) to fetch content from @embed_url, which originates from user-supplied params[:embed_url]. This allows the server to make HTTP requests to arbitrary URLs, potentially internal networks or local services.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/models/topic_embed.rb` lines 48-50: TopicEmbed.import_remote uses open(url) to fetch content from @embed_url, which originates from user-supplied params[:embed_url]. This allows the server to make HTTP requests to arbitrary URLs, potentially internal networks or local services.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/jobs/scheduled/poll_feed.rb\n",
+    "start_line": 28,
+    "end_line": 29,
+    "issue_header": "P2 Medium \u00b7 Job Crash on Feed Failure",
+    "issue_content": "SimpleRSS.parse open(SiteSetting.feed_polling_url) will crash the scheduled job if the feed is unavailable, malformed, or times out. It should be wrapped in a rescue block to log errors and skip gracefully without halting the scheduler.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/jobs/scheduled/poll_feed.rb` lines 28-29: SimpleRSS.parse open(SiteSetting.feed_polling_url) will crash the scheduled job if the feed is unavailable, malformed, or times out. It should be wrapped in a rescue block to log errors and skip gracefully without halting the scheduler.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nrequire 'simple-rss'\nbegin\n  rss = SimpleRSS.parse(open(SiteSetting.feed_polling_url))\nrescue => e\n  Rails.logger.error(\"Failed to parse feed: #{e.message}\")\n  return\nend\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/views/layouts/embed.html.erb\n",
+    "start_line": 16,
+    "end_line": 16,
+    "issue_header": "P2 Medium \u00b7 JS String Injection",
+    "issue_content": "request.referer is interpolated directly into a JavaScript string without escaping. A malicious referer containing quotes or special characters can break the JS syntax or execute unintended code in the iframe context.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/views/layouts/embed.html.erb` line 16: request.referer is interpolated directly into a JavaScript string without escaping. A malicious referer containing quotes or special characters can break the JS syntax or execute unintended code in the iframe context.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nparent.postMessage({type: 'discourse-resize', height: document['body'].offsetHeight}, '<%= escape_javascript(request.referer) %>');\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/models/topic_embed.rb\n",
+    "start_line": 13,
+    "end_line": 13,
+    "issue_header": "P2 Medium \u00b7 FrozenStringError on Mutation",
+    "issue_content": "The code modifies the `contents` string in place using `<<`. If `contents` is passed as a frozen string (common with some parsing libraries or constants), this will raise a FrozenError at runtime.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/models/topic_embed.rb` line 13: The code modifies the `contents` string in place using `<<`. If `contents` is passed as a frozen string (common with some parsing libraries or constants), this will raise a FrozenError at runtime.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ncontents = contents + \"\\n<hr>\\n<small>#{I18n.t('embed.imported_from', link: \"<a href='#{url}'>#{url}</a>\")}</small>\\n\"\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/views/embed/best.html.erb\n",
+    "start_line": 16,
+    "end_line": 16,
+    "issue_header": "P2 Medium \u00b7 Potential Crash on Deleted User",
+    "issue_content": "The template assumes `post.user` is always present. If the user account was deleted or the association is missing, calling `small_avatar_url` will raise a NoMethodError and crash the view rendering.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/views/embed/best.html.erb` line 16: The template assumes `post.user` is always present. If the user account was deleted or the association is missing, calling `small_avatar_url` will raise a NoMethodError and crash the view rendering.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n<img src='<%= post.user&.small_avatar_url %>'>\n```\n\n</details>"
+  }
+]

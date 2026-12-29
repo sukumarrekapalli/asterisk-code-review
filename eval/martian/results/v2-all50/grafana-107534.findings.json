@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "public/app/plugins/datasource/loki/shardQuerySplitting.test.ts",
+    "start_line": 112,
+    "end_line": 112,
+    "issue_header": "P2 Medium \u00b7 Incorrect mock call count expectation in test",
+    "issue_content": "The test expects `datasource.applyTemplateVariables` to be called 5 times, but the request only contains 1 target. Since the new code maps over targets once per query splitting run, it will only be called 1 time. This mismatch will cause the test to fail or pass for the wrong reason; it should expect `toHaveBeenCalledTimes(1)`.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `public/app/plugins/datasource/loki/shardQuerySplitting.test.ts` line 112: The test expects `datasource.applyTemplateVariables` to be called 5 times, but the request only contains 1 target. Since the new code maps over targets once per query splitting run, it will only be called 1 time. This mismatch will cause the test to fail or pass for the wrong reason; it should expect `toHaveBeenCalledTimes(1)`.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

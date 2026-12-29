@@ -1,0 +1,21 @@
+# secrets and local settings
+.env
+.env.*
+!.env.example
+*.secret.yaml
+*kubeconfig*
+# run outputs
+/review.md
+/findings.json
+/findings.json.funnel.json
+test-repos/*/review.md
+test-repos/*/findings.json*
+*.log
+# test repositories, recreated from test-repos/*.bundle by test-repos/setup.sh
+test-repos/sample-shop/
+test-repos/sample-web/
+# benchmark scratch data
+eval/martian/work/
+__pycache__/
+.pytest_cache/
+.venv/

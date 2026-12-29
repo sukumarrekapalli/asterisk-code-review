@@ -1,0 +1,22 @@
+{
+  "benchmark": "https://github.com/withmartian/code-review-benchmark",
+  "benchmark_commit": "2fe7cc4fb993801774b1d39ab7066be6105692b7",
+  "why": "15 of the 50 offline-benchmark PRs. Weighted to Sentry (Python) and Cal.com (TypeScript), two each from Grafana (Go), Keycloak (Java) and Discourse (Ruby). Within a repo we preferred PRs whose golden comments are mostly bugs and whose diff is under ~600 changed lines, so the 64k-token local model sees the whole change.",
+  "prs": [
+    "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/1",
+    "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/2",
+    "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/3",
+    "https://github.com/getsentry/sentry/pull/67876",
+    "https://github.com/getsentry/sentry/pull/93824",
+    "https://github.com/calcom/cal.com/pull/10967",
+    "https://github.com/calcom/cal.com/pull/8330",
+    "https://github.com/calcom/cal.com/pull/14943",
+    "https://github.com/calcom/cal.com/pull/22532",
+    "https://github.com/grafana/grafana/pull/79265",
+    "https://github.com/grafana/grafana/pull/94942",
+    "https://github.com/keycloak/keycloak/pull/32918",
+    "https://github.com/keycloak/keycloak/pull/40940",
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/1",
+    "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/3"
+  ]
+}

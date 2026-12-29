@@ -1,0 +1,16 @@
+[
+  {
+    "relevant_file": "app/controllers/topics_controller.rb\n",
+    "start_line": 98,
+    "end_line": 104,
+    "issue_header": "P1 High \u00b7 Missing Anonymous User Handling",
+    "issue_content": "The `unsubscribe` action assumes `current_user` is always present. If an anonymous user clicks the email link, `current_user.id` will raise a `NoMethodError`. The action should explicitly handle unauthenticated requests before accessing user attributes.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/controllers/topics_controller.rb` lines 98-104: The `unsubscribe` action assumes `current_user` is always present. If an anonymous user clicks the email link, `current_user.id` will raise a `NoMethodError`. The action should explicitly handle unauthenticated requests before accessing user attributes.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ndef unsubscribe\n  return redirect_to login_path unless current_user\n  \n  @topic_view = TopicView.new(params[:topic_id], current_user)\n\n  if slugs_do_not_match || (!request.format.json? && params[:slug].blank?)\n    return redirect_to @topic_view.topic.unsubscribe_url, status: 301\n  end\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/controllers/topics_controller.rb\n",
+    "start_line": 105,
+    "end_line": 113,
+    "issue_header": "P2 Medium \u00b7 Potential Crash on Nil TopicUser",
+    "issue_content": "The `unsubscribe` action uses `TopicUser.find_by(...)` to fetch the subscription record. If a user clicks the unsubscribe link without an existing `TopicUser` record (e.g., first-time click or race condition), `tu` will be `nil`. Accessing `tu.notification_level` on line 107 will raise a `NoMethodError`, crashing the request.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/controllers/topics_controller.rb` lines 105-113: The `unsubscribe` action uses `TopicUser.find_by(...)` to fetch the subscription record. If a user clicks the unsubscribe link without an existing `TopicUser` record (e.g., first-time click or race condition), `tu` will be `nil`. Accessing `tu.notification_level` on line 107 will raise a `NoMethodError`, crashing the request.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ntu = TopicUser.find_or_create_by(user_id: current_user.id, topic_id: params[:topic_id])\n\nif tu.notification_level > TopicUser.notification_levels[:regular]\n  tu.notification_level = TopicUser.notification_levels[:regular]\nelse\n  tu.notification_level = TopicUser.notification_levels[:muted]\nend\n\ntu.save!\n```\n\n</details>"
+  }
+]

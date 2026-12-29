@@ -1,0 +1,72 @@
+[
+  {
+    "relevant_file": "packages/core/EventManager.ts\n",
+    "start_line": 119,
+    "end_line": 119,
+    "issue_header": "P1 High \u00b7 Crash on Empty Calendar Array",
+    "issue_content": "When evt.destinationCalendar is an empty array, mainHostDestinationCalendar becomes undefined. Accessing .integration directly on line 119 throws a TypeError crash. This occurs during event creation or rescheduling when no destination calendar is configured.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/core/EventManager.ts` line 119: When evt.destinationCalendar is an empty array, mainHostDestinationCalendar becomes undefined. Accessing .integration directly on line 119 throws a TypeError crash. This occurs during event creation or rescheduling when no destination calendar is configured.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif (evt.location === MeetLocationType && mainHostDestinationCalendar?.integration !== \"google_calendar\") {\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/organizations/create.handler.ts\n",
+    "start_line": 151,
+    "end_line": 151,
+    "issue_header": "P1 High \u00b7 Inverted Billing Condition for Slug",
+    "issue_content": "The condition for including the slug in the organization creation payload was inverted during refactoring. It now adds slug when IS_TEAM_BILLING_ENABLED is true, but the original code added it when false. This breaks the intended slug assignment logic based on billing configuration.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/organizations/create.handler.ts` line 151: The condition for including the slug in the organization creation payload was inverted during refactoring. It now adds slug when IS_TEAM_BILLING_ENABLED is true, but the original code added it when false. This breaks the intended slug assignment logic based on billing configuration.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n...(!IS_TEAM_BILLING_ENABLED ? { slug } : {}),\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/ee/payments/api/webhook.ts",
+    "start_line": 101,
+    "end_line": 119,
+    "issue_header": "P1 High \u00b7 Nested array construction breaks calendar event creation",
+    "issue_content": "booking.destinationCalendar is now typed as DestinationCalendar[] | null. Wrapping it in another array with [selectedDestinationCalendar] creates [[...]]. Downstream code iterates over destinationCalendar expecting calendar objects, but receives arrays instead, causing undefined credentialId/externalId and silent failure to create calendar events for bookings that have a destination calendar set.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/ee/payments/api/webhook.ts` lines 101-119: booking.destinationCalendar is now typed as DestinationCalendar[] | null. Wrapping it in another array with [selectedDestinationCalendar] creates [[...]]. Downstream code iterates over destinationCalendar expecting calendar objects, but receives arrays instead, causing undefined credentialId/externalId and silent failure to create calendar events for bookings that have a destination calendar set.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/ee/payments/api/paypal-webhook.ts",
+    "start_line": 152,
+    "end_line": 156,
+    "issue_header": "P1 High \u00b7 Nested array construction breaks calendar event creation",
+    "issue_content": "Same nested array bug as webhook.ts. booking.destinationCalendar is already an array; wrapping it in [booking.destinationCalendar] produces [[...]], breaking downstream iteration and calendar invite generation.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/ee/payments/api/paypal-webhook.ts` lines 152-156: Same nested array bug as webhook.ts. booking.destinationCalendar is already an array; wrapping it in [booking.destinationCalendar] produces [[...]], breaking downstream iteration and calendar invite generation.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/bookings/confirm.handler.ts",
+    "start_line": 175,
+    "end_line": 179,
+    "issue_header": "P1 High \u00b7 Nested array construction breaks calendar event creation",
+    "issue_content": "Wraps the already-array destinationCalendar in another array, creating [[...]]. This prevents proper calendar integration during booking confirmation.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/bookings/confirm.handler.ts` lines 175-179: Wraps the already-array destinationCalendar in another array, creating [[...]]. This prevents proper calendar integration during booking confirmation.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/bookings/editLocation.handler.ts",
+    "start_line": 85,
+    "end_line": 89,
+    "issue_header": "P1 High \u00b7 Nested array construction breaks calendar event creation",
+    "issue_content": "Wraps the already-array destinationCalendar in another array, creating [[...]]. This prevents proper calendar integration during location edits.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/bookings/editLocation.handler.ts` lines 85-89: Wraps the already-array destinationCalendar in another array, creating [[...]]. This prevents proper calendar integration during location edits.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/bookings/requestReschedule.handler.ts",
+    "start_line": 240,
+    "end_line": 242,
+    "issue_header": "P1 High \u00b7 Nested array construction and missing user fallback breaks rescheduling",
+    "issue_content": "Wraps destinationCalendar in another array (creating [[...]]) and drops the fallback to bookingToReschedule.user.destinationCalendar that exists in all other handlers. If a booking lacks a destination calendar but the user has one configured, rescheduling will send an empty array [] instead of falling back, breaking calendar invites for rescheduled events.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/bookings/requestReschedule.handler.ts` lines 240-242: Wraps destinationCalendar in another array (creating [[...]]) and drops the fallback to bookingToReschedule.user.destinationCalendar that exists in all other handlers. If a booking lacks a destination calendar but the user has one configured, rescheduling will send an empty array [] instead of falling back, breaking calendar invites for rescheduled events.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/app-store/googlecalendar/lib/CalendarService.ts",
+    "start_line": 254,
+    "end_line": 256,
+    "issue_header": "P1 High \u00b7 Broken fallback logic in updateEvent causes undefined calendar ID",
+    "issue_content": "The fallback branch incorrectly searches for a calendar matching the (falsy) externalCalendarId parameter instead of falling back to the main host's calendar. This results in selectedCalendar being undefined, which is passed directly to calendar.events.update. The Google Calendar API expects a valid string calendar ID, so this will cause an update failure or crash when externalCalendarId is not provided. Fix by using mainHostDestinationCalendar?.externalId as the fallback.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/app-store/googlecalendar/lib/CalendarService.ts` lines 254-256: The fallback branch incorrectly searches for a calendar matching the (falsy) externalCalendarId parameter instead of falling back to the main host's calendar. This results in selectedCalendar being undefined, which is passed directly to calendar.events.update. The Google Calendar API expects a valid string calendar ID, so this will cause an update failure or crash when externalCalendarId is not provided. Fix by using mainHostDestinationCalendar?.externalId as the fallback.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/bookings/lib/handleCancelBooking.ts",
+    "start_line": 251,
+    "end_line": 255,
+    "issue_header": "P1 High \u00b7 Blind array wrapping creates nested arrays for collective events",
+    "issue_content": "The code unconditionally wraps bookingToDelete?.destinationCalendar in an array when truthy. Since this PR updates the type to support multiple calendars, the database field can already be an array. Wrapping it again creates a nested array [[...]], causing downstream code accessing .externalId on the first element to crash. The identical pattern appears at lines 528-532. Fix by checking Array.isArray() or using spread syntax [...(bookingToDelete?.destinationCalendar ?? [])].\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/bookings/lib/handleCancelBooking.ts` lines 251-255: The code unconditionally wraps bookingToDelete?.destinationCalendar in an array when truthy. Since this PR updates the type to support multiple calendars, the database field can already be an array. Wrapping it again creates a nested array [[...]], causing downstream code accessing .externalId on the first element to crash. The identical pattern appears at lines 528-532. Fix by checking Array.isArray() or using spread syntax [...(bookingToDelete?.destinationCalendar ?? [])].\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/bookings/lib/handleNewBooking.ts\n",
+    "start_line": 992,
+    "end_line": 993,
+    "issue_header": "P2 Medium \u00b7 Potential Nested Array Construction",
+    "issue_content": "Line 992 pushes `user.destinationCalendar` directly into `teamDestinationCalendars`. If `User.destinationCalendar` is already an array (consistent with the PR's goal to support multiple calendars), this creates a nested array (`[[...]]`). Downstream code expecting `DestinationCalendar[]` will fail or behave incorrectly. It should be spread or conditionally wrapped.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/bookings/lib/handleNewBooking.ts` lines 992-993: Line 992 pushes `user.destinationCalendar` directly into `teamDestinationCalendars`. If `User.destinationCalendar` is already an array (consistent with the PR's goal to support multiple calendars), this creates a nested array (`[[...]]`). Downstream code expecting `DestinationCalendar[]` will fail or behave incorrectly. It should be spread or conditionally wrapped.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif (isTeamEventType && eventType.schedulingType === \"COLLECTIVE\" && user.destinationCalendar) {\n  teamDestinationCalendars.push(...(Array.isArray(user.destinationCalendar) ? user.destinationCalendar : [user.destinationCalendar]));\n```\n\n</details>"
+  }
+]

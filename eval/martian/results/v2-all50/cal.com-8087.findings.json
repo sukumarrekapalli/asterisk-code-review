@@ -1,0 +1,23 @@
+[
+  {
+    "relevant_file": "packages/app-store/vital/lib/reschedule.ts\n",
+    "start_line": 125,
+    "end_line": 133,
+    "issue_header": "P1 High \u00b7 Async forEach without await",
+    "issue_content": "Using forEach with an async callback does not wait for the promises to resolve. This causes fire-and-forget behavior, leading to race conditions and unhandled promise rejections if deletions fail. The function should use a for...of loop or Promise.all to ensure all calendar/video events are properly deleted before proceeding.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/app-store/vital/lib/reschedule.ts` lines 125-133: Using forEach with an async callback does not wait for the promises to resolve. This causes fire-and-forget behavior, leading to race conditions and unhandled promise rejections if deletions fail. The function should use a for...of loop or Promise.all to ensure all calendar/video events are properly deleted before proceeding.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nawait Promise.all(\n  bookingRefsFiltered.map(async (bookingRef) => {\n    if (!bookingRef.uid) return;\n    if (bookingRef.type.endsWith(\"_calendar\")) {\n      const calendar = await getCalendar(credentialsMap.get(bookingRef.type));\n      return calendar?.deleteEvent(bookingRef.uid, builder.calendarEvent);\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/bookings.tsx\n",
+    "start_line": 553,
+    "end_line": 561,
+    "issue_header": "P1 High \u00b7 Async forEach without await",
+    "issue_content": "Same issue as above. The async callback in forEach will not be awaited, causing event deletion to proceed asynchronously and potentially leaving the booking state inconsistent if errors occur or if subsequent code depends on completion.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/bookings.tsx` lines 553-561: Same issue as above. The async callback in forEach will not be awaited, causing event deletion to proceed asynchronously and potentially leaving the booking state inconsistent if errors occur or if subsequent code depends on completion.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nawait Promise.all(\n  bookingRefsFiltered.map(async (bookingRef) => {\n    if (!bookingRef.uid) return;\n    if (bookingRef.type.endsWith(\"_calendar\")) {\n      const calendar = await getCalendar(credentialsMap.get(bookingRef.type));\n      return calendar?.deleteEvent(\n        bookingRef.uid,\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/bookings/lib/handleCancelBooking.ts\n",
+    "start_line": 460,
+    "end_line": 470,
+    "issue_header": "P1 High \u00b7 Async forEach without await",
+    "issue_content": "Using forEach with an async callback for updating recurring event calendars will not wait for the updates to complete. This can result in partial updates or unhandled rejections. Replace with a for...of loop or Promise.all to ensure synchronous completion of all calendar updates.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/bookings/lib/handleCancelBooking.ts` lines 460-470: Using forEach with an async callback for updating recurring event calendars will not wait for the updates to complete. This can result in partial updates or unhandled rejections. Replace with a for...of loop or Promise.all to ensure synchronous completion of all calendar updates.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nfor (const credential of bookingToDelete.user.credentials.filter((c) => c.type.endsWith(\"_calendar\"))) {\n      const calendar = await getCalendar(credential);\n      for (const updBooking of updatedBookings) {\n        const bookingRef = updBooking.references.find((ref) => ref.type.includes(\"_calendar\"));\n        if (bookingRef) {\n```\n\n</details>"
+  }
+]

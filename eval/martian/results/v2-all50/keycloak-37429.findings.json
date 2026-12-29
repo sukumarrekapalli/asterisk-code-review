@@ -1,0 +1,37 @@
+[
+  {
+    "relevant_file": "themes/src/main/resources-community/theme/base/account/messages/messages_lt.properties\n",
+    "start_line": 101,
+    "end_line": 101,
+    "issue_header": "P2 Medium \u00b7 Wrong Language in Translation",
+    "issue_content": "The file contains Italian text (\"Installa una delle seguenti applicazioni sul tuo cellulare:\") instead of Lithuanian. This will display incorrect language to Lithuanian users.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `themes/src/main/resources-community/theme/base/account/messages/messages_lt.properties` line 101: The file contains Italian text (\"Installa una delle seguenti applicazioni sul tuo cellulare:\") instead of Lithuanian. This will display incorrect language to Lithuanian users.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ntotpStep1=\u012ediekite vien\u0105 i\u0161 \u0161i\u0173 program\u0117li\u0173 savo telefone:\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "themes/src/main/resources-community/theme/base/login/messages/messages_lt.properties\n",
+    "start_line": 71,
+    "end_line": 71,
+    "issue_header": "P2 Medium \u00b7 Wrong Language in Translation",
+    "issue_content": "Same as above. The login messages file also contains Italian text for the Lithuanian locale.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `themes/src/main/resources-community/theme/base/login/messages/messages_lt.properties` line 71: Same as above. The login messages file also contains Italian text for the Lithuanian locale.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nloginTotpStep1=\u012ediekite vien\u0105 i\u0161 \u0161i\u0173 program\u0117li\u0173 savo telefone:\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "misc/theme-verifier/src/main/java/org/keycloak/themeverifier/VerifyMessageProperties.java",
+    "start_line": 150,
+    "end_line": 162,
+    "issue_header": "P2 Medium \u00b7 Matcher state invalidation",
+    "issue_content": "The `santizeAnchors` method modifies the `value` string inside the loop using `replaceFirst`, but the `Matcher` was created before the loop. Subsequent calls to `matcher.find()` will continue searching the original string, potentially matching already-removed anchors or skipping new ones, leading to incorrect validation results.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `misc/theme-verifier/src/main/java/org/keycloak/themeverifier/VerifyMessageProperties.java` lines 150-162: The `santizeAnchors` method modifies the `value` string inside the loop using `replaceFirst`, but the `Matcher` was created before the loop. Subsequent calls to `matcher.find()` will continue searching the original string, potentially matching already-removed anchors or skipping new ones, leading to incorrect validation results.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nprivate String santizeAnchors(String key, String value, String englishValue) {\n    Matcher matcher = ANCHOR_PATTERN.matcher(value);\n    Matcher englishMatcher = ANCHOR_PATTERN.matcher(englishValue);\n    while (matcher.find()) {\n        if (englishMatcher.find() && Objects.equals(matcher.group(), englishMatcher.group())) {\n            int startIdx = value.indexOf(matcher.group());\n            value = value.substring(0, startIdx) + value.substring(startIdx + matcher.group().length());\n        } else {\n            messages.add(\"Didn't find anchor tag \" + matcher.group() + \" in original string\");\n            break;\n        }\n    }\n    return value;\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "themes/src/main/resources-community/theme/base/email/messages/messages_lt.properties",
+    "start_line": 3,
+    "end_line": 3,
+    "issue_header": "P2 Medium \u00b7 Truncated Lithuanian text in email template",
+    "issue_content": "Line 3 contains `<p>nJei...` instead of `<p>Jei...`. The stray 'n' will render as malformed text \"nJei\" in the user-facing HTML email.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `themes/src/main/resources-community/theme/base/email/messages/messages_lt.properties` line 3: Line 3 contains `<p>nJei...` instead of `<p>Jei...`. The stray 'n' will render as malformed text \"nJei\" in the user-facing HTML email.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "themes/src/main/resources-community/theme/base/email/messages/messages_lt.properties",
+    "start_line": 6,
+    "end_line": 6,
+    "issue_header": "P2 Medium \u00b7 Missing word prefix in Lithuanian translation",
+    "issue_content": "Line 6 starts with `<p>\u017eas pageidauja...` which is missing the \"Ka\u017e\" prefix (should be \"Ka\u017ekas\"). This results in a truncated and nonsensical sentence in the rendered email.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `themes/src/main/resources-community/theme/base/email/messages/messages_lt.properties` line 6: Line 6 starts with `<p>\u017eas pageidauja...` which is missing the \"Ka\u017e\" prefix (should be \"Ka\u017ekas\"). This results in a truncated and nonsensical sentence in the rendered email.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

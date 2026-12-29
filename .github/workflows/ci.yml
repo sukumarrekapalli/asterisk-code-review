@@ -1,0 +1,20 @@
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the test image
+        run: docker build -f reviewer/docker/Dockerfile --target test -t asterisk-test reviewer
+      - name: Asterisk unit tests (no model server needed)
+        run: >
+          docker run --rm asterisk-test python -m pytest -q
+          tests/unittest/test_stack_review.py tests/unittest/test_stack_review_hunt.py tests/unittest/test_config_reference.py
+      - name: Check shell scripts
+        run: bash -n scripts/review-local.sh test-repos/setup.sh

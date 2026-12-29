@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "services/src/main/java/org/keycloak/authentication/authenticators/browser/UsernameForm.java\n",
+    "start_line": 47,
+    "end_line": 47,
+    "issue_header": "P0 Critical \u00b7 Compilation Error",
+    "issue_content": "The method `isConditionalPasskeysEnabled()` is invoked without arguments on line 47, but it is defined in the parent class `UsernamePasswordForm` with a required `UserModel user` parameter. This will cause a build failure. It should pass `context.getUser()` as an argument to correctly evaluate whether conditional passkeys are enabled for the current session.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `services/src/main/java/org/keycloak/authentication/authenticators/browser/UsernameForm.java` line 47: The method `isConditionalPasskeysEnabled()` is invoked without arguments on line 47, but it is defined in the parent class `UsernamePasswordForm` with a required `UserModel user` parameter. This will cause a build failure. It should pass `context.getUser()` as an argument to correctly evaluate whether conditional passkeys are enabled for the current session.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif (context.getUser() != null && !isConditionalPasskeysEnabled(context.getUser())) {\n```\n\n</details>"
+  }
+]

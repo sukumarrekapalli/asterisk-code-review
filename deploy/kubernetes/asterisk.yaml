@@ -1,0 +1,184 @@
+# Asterisk on Kubernetes: one file with everything except the Secret.
+#   1. kubectl apply -f asterisk.yaml            (creates the namespace too)
+#   2. create the Secret (see secret.example.yaml or README.md)
+#   3. kubectl -n asterisk rollout restart deployment/asterisk
+# Change the model in the ConfigMap; nothing else needs to change. Expose /webhook with your ingress controller
+# (ingress.example.yaml).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: asterisk
+  labels:
+    app.kubernetes.io/name: asterisk
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: asterisk-config
+  namespace: asterisk
+  labels:
+    app.kubernetes.io/name: asterisk
+data:
+  # --- GitLab ---
+  CONFIG__GIT_PROVIDER: "gitlab"
+  GITLAB__URL: "https://gitlab.com"                # or your self-hosted GitLab
+  GITLAB__AUTH_TYPE: "private_token"
+  GITLAB__PR_COMMANDS: '["/review"]'               # review when an MR is opened or marked ready
+  GITLAB__HANDLE_PUSH_TRIGGER: "true"              # review again on every push
+  GITLAB__PUSH_COMMANDS: '["/review"]'
+  GITLAB__AUTO_RESOLVE_FIXED_INLINE_THREADS: "true"
+  CONFIG__BOT_DISPLAY_NAME: "Asterisk"
+  # --- Model: any OpenAI-compatible server (Ollama, vLLM, LM Studio, a hosted API) ---
+  CONFIG__MODEL: "openai/qwen3.6"                  # LiteLLM name: openai/<model id as the server lists it>
+  OPENAI__API_BASE: "http://ollama.ollama.svc.cluster.local:11434/v1"
+  OPENAI__KEY: "none"                              # put a real key in the Secret instead, if your server needs one
+  CONFIG__FALLBACK_MODELS: "[]"
+  CONFIG__CUSTOM_MODEL_MAX_TOKENS: "65536"         # context window the server gives the model
+  CONFIG__AI_TIMEOUT: "600"
+  CONFIG__TEMPERATURE: "0.2"
+  LITELLM_OFFLINE_MODE: "true"                     # no calls to public model price lists
+  LITELLM_LOCAL_MODEL_COST_MAP: "True"
+  # Parallel model calls. vLLM batches requests: 8 each is a good start. Ollama: hunt 1, verify 2.
+  STACK_REVIEW__HUNT_CONCURRENCY: "1"
+  STACK_REVIEW__VERIFY_CONCURRENCY: "2"
+  # --- Review ---
+  PR_REVIEWER__REQUIRE_MERGE_RECOMMENDATION: "true"
+  PR_REVIEWER__NUM_MAX_FINDINGS: "8"
+  PR_REVIEWER__ENABLE_HELP_TEXT: "false"
+  STACK_REVIEW__ENABLED: "true"
+  STACK_REVIEW__REVIEW_PASSES: "2"
+  STACK_REVIEW__PASS_FOCUS: "edges"
+  STACK_REVIEW__EXTRA_PASS_FINDINGS_ONLY: "true"
+  STACK_REVIEW__HUNT: "true"
+  STACK_REVIEW__VERIFY_MODE: "refute"
+  STACK_REVIEW__VERIFY_RETRY_REFUTED: "2"
+  STACK_REVIEW__VERIFY_PREFIX_CACHE: "true"
+  STACK_REVIEW__KEEP_CONFIRMED_BELOW: "true"
+  STACK_REVIEW__MIN_SEVERITY: "P2"                 # P1: only high and critical
+  STACK_REVIEW__MAX_COMMENTS: "12"
+  STACK_REVIEW__AGENT_PROMPT: "true"
+  # Team rules (.ai-review/rules/*.md) and /remember notes
+  STACK_REVIEW__RULES: "true"
+  STACK_REVIEW__DB_PATH: "/data/asterisk.db"
+  CONFIG__REPO_CONTEXT_FILES: '["AGENTS.md", "CLAUDE.md"]'
+  # Related code from the whole repository, and a verifier that can search it
+  STACK_REVIEW__CODE_CONTEXT: "true"
+  STACK_REVIEW__INVESTIGATE: "true"
+  STACK_REVIEW__INVESTIGATE_MAX_STEPS: "4"
+  # Learning from feedback needs an embedding model on the same server, e.g. openai/qwen3-embedding:0.6b
+  STACK_REVIEW__FEEDBACK_FILTER: "false"
+  STACK_REVIEW__EMBEDDING_MODEL: ""
+  # --- Server ---
+  GUNICORN_WORKERS: "2"
+  LOG_LEVEL: "INFO"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: asterisk-data                              # team notes and review feedback, one SQLite file
+  namespace: asterisk
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: asterisk
+  namespace: asterisk
+  labels:
+    app.kubernetes.io/name: asterisk
+spec:
+  replicas: 1                 # one writer for the SQLite file
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: asterisk
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: asterisk
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: asterisk
+          image: ghcr.io/sukumarrekapalli/asterisk-code-review:latest   # pin a version tag in production
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: asterisk-config
+            - secretRef:
+                name: asterisk-secrets
+          env:
+            - name: HOME
+              value: /home/pragent
+          ports:
+            - name: http
+              containerPort: 3000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1536Mi
+          startupProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 30
+            timeoutSeconds: 5
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+            - {name: home, mountPath: /home/pragent}
+            - {name: outputs, mountPath: /app/pr-agent-outputs}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: asterisk-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi    # repository clones live here during a review
+        - name: home
+          emptyDir: {}
+        - name: outputs
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: asterisk
+  namespace: asterisk
+  labels:
+    app.kubernetes.io/name: asterisk
+spec:
+  selector:
+    app.kubernetes.io/name: asterisk
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

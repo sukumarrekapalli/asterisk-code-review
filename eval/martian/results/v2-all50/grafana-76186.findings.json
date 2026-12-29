@@ -1,0 +1,30 @@
+[
+  {
+    "relevant_file": "pkg/services/pluginsintegration/clientmiddleware/contextual_logger_middleware.go",
+    "start_line": 39,
+    "end_line": 42,
+    "issue_header": "P1 High \u00b7 Nil request causes panic in ContextualLoggerMiddleware methods",
+    "issue_content": "Accessing req.PluginContext without a nil check will cause a runtime panic if any caller passes a nil *backend.QueryDataRequest (or other request types). Unlike the sibling logger_middleware.go which explicitly guards with `if req == nil`, this new middleware assumes non-nil requests, violating safety expectations in the plugin client chain.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/services/pluginsintegration/clientmiddleware/contextual_logger_middleware.go` lines 39-42: Accessing req.PluginContext without a nil check will cause a runtime panic if any caller passes a nil *backend.QueryDataRequest (or other request types). Unlike the sibling logger_middleware.go which explicitly guards with `if req == nil`, this new middleware assumes non-nil requests, violating safety expectations in the plugin client chain.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "pkg/services/pluginsintegration/pluginsintegration.go",
+    "start_line": 159,
+    "end_line": 160,
+    "issue_header": "P1 High \u00b7 Incorrect middleware ordering breaks metrics context propagation",
+    "issue_content": "NewContextualLoggerMiddleware() is placed after NewMetricsMiddleware() in the chain. Since ContextualLoggerMiddleware handles the context setup (e.g., trace IDs, plugin metadata) that was previously in InstrumentationMiddleware, placing it after MetricsMiddleware means metrics will be recorded before those context keys are injected. This results in incomplete or missing labels on all plugin metrics. Move NewContextualLoggerMiddleware() before NewMetricsMiddleware().\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/services/pluginsintegration/pluginsintegration.go` lines 159-160: NewContextualLoggerMiddleware() is placed after NewMetricsMiddleware() in the chain. Since ContextualLoggerMiddleware handles the context setup (e.g., trace IDs, plugin metadata) that was previously in InstrumentationMiddleware, placing it after MetricsMiddleware means metrics will be recorded before those context keys are injected. This results in incomplete or missing labels on all plugin metrics. Move NewContextualLoggerMiddleware() before NewMetricsMiddleware().\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "pkg/services/pluginsintegration/clientmiddleware/contextual_logger_middleware.go",
+    "start_line": 60,
+    "end_line": 68,
+    "issue_header": "P2 Medium \u00b7 Missing contextual instrumentation for stream methods",
+    "issue_content": "SubscribeStream, PublishStream, and RunStream do not call instrumentContext before delegating to m.next. This breaks the consistency of the refactor, which aims to move contextual logging across all client operations, leaving stream request logs without plugin/datasource/user context attributes.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/services/pluginsintegration/clientmiddleware/contextual_logger_middleware.go` lines 60-68: SubscribeStream, PublishStream, and RunStream do not call instrumentContext before delegating to m.next. This breaks the consistency of the refactor, which aims to move contextual logging across all client operations, leaving stream request logs without plugin/datasource/user context attributes.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "pkg/services/pluginsintegration/clientmiddleware/logger_middleware.go",
+    "start_line": 58,
+    "end_line": 58,
+    "issue_header": "P2 Medium \u00b7 Potential silent loss of contextual attributes due to context key mismatch",
+    "issue_content": "instrumentContext adds attributes via log.WithContextualAttributes from pkg/infra/log, but logger_middleware.go retrieves them via m.logger.FromContext (pkg/plugins/log). If these packages use different context keys or delegation paths, the contextual attributes will be silently dropped when logging \"Plugin Request Completed\", defeating the purpose of the move.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/services/pluginsintegration/clientmiddleware/logger_middleware.go` line 58: instrumentContext adds attributes via log.WithContextualAttributes from pkg/infra/log, but logger_middleware.go retrieves them via m.logger.FromContext (pkg/plugins/log). If these packages use different context keys or delegation paths, the contextual attributes will be silently dropped when logging \"Plugin Request Completed\", defeating the purpose of the move.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

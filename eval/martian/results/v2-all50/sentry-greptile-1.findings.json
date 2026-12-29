@@ -1,0 +1,37 @@
+[
+  {
+    "relevant_file": "src/sentry/api/paginator.py\n",
+    "start_line": 877,
+    "end_line": 882,
+    "issue_header": "P1 High \u00b7 DoS via unbounded negative offset",
+    "issue_content": "When `enable_advanced_features` is true, `cursor.offset` is used directly as `start_offset` without bounds checking. A client can craft a cursor with a large negative offset (e.g., -1000000), causing Django's QuerySet slicing to trigger a full table count or materialize massive result sets in memory. This creates a severe performance degradation or denial-of-service vector for high-volume audit log endpoints.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/paginator.py` lines 877-882: When `enable_advanced_features` is true, `cursor.offset` is used directly as `start_offset` without bounds checking. A client can craft a cursor with a large negative offset (e.g., -1000000), causing Django's QuerySet slicing to trigger a full table count or materialize massive result sets in memory. This creates a severe performance degradation or denial-of-service vector for high-volume audit log endpoints.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif self.enable_advanced_features and cursor.offset < 0:\n    # Clamp negative offset to prevent excessive database load or memory usage\n    min_offset = -limit * 2\n    start_offset = max(min_offset, cursor.offset)\n    stop = start_offset + limit + extra\n    results = list(queryset[start_offset:stop])\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/api/paginator.py\n",
+    "start_line": 838,
+    "end_line": 840,
+    "issue_header": "P1 High \u00b7 TypeError Crash on Datetime Keys",
+    "issue_content": "OptimizedCursorPaginator.get_item_key blindly applies math.floor/ceil to the attribute value. When used with order_by=\"-datetime\" (as in the audit logs endpoint), getattr returns a datetime object, causing a TypeError crash during pagination. This affects any admin requesting optimized pagination on datetime-sorted lists.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/paginator.py` lines 838-840: OptimizedCursorPaginator.get_item_key blindly applies math.floor/ceil to the attribute value. When used with order_by=\"-datetime\" (as in the audit logs endpoint), getattr returns a datetime object, causing a TypeError crash during pagination. This affects any admin requesting optimized pagination on datetime-sorted lists.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ndef get_item_key(self, item, for_prev=False):\n    value = getattr(item, self.key)\n    if hasattr(value, 'timestamp'):\n        return int(value.timestamp())\n    return int(math.floor(value) if self._is_asc(for_prev) else math.ceil(value))\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/api/paginator.py",
+    "start_line": 182,
+    "end_line": 184,
+    "issue_header": "P1 High \u00b7 Django QuerySet slicing crash on negative start index in BasePaginator",
+    "issue_content": "When cursor.is_prev is True and cursor.offset is negative, start_offset becomes negative. Passing a negative start index to queryset[start_offset:stop] raises ValueError in Django ORM because negative start indices are unsupported. This change leaks to all paginators inheriting from BasePaginator, crashing the API for any backward pagination that generates a negative offset.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/paginator.py` lines 182-184: When cursor.is_prev is True and cursor.offset is negative, start_offset becomes negative. Passing a negative start index to queryset[start_offset:stop] raises ValueError in Django ORM because negative start indices are unsupported. This change leaks to all paginators inheriting from BasePaginator, crashing the API for any backward pagination that generates a negative offset.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/api/endpoints/organization_auditlogs.py",
+    "start_line": 71,
+    "end_line": 71,
+    "issue_header": "P1 High \u00b7 AttributeError when organization_context.member is None",
+    "issue_content": "organization_context.member can be None for users who are not explicitly members of the organization (e.g., superusers or global admins accessing without explicit membership). The expression organization_context.member.has_global_access will raise AttributeError if member is None, crashing the endpoint before pagination logic runs.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/endpoints/organization_auditlogs.py` line 71: organization_context.member can be None for users who are not explicitly members of the organization (e.g., superusers or global admins accessing without explicit membership). The expression organization_context.member.has_global_access will raise AttributeError if member is None, crashing the endpoint before pagination logic runs.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/api/paginator.py",
+    "start_line": 891,
+    "end_line": 892,
+    "issue_header": "P1 High \u00b7 Broken result trimming logic for negative offsets",
+    "issue_content": "The condition len(results) == offset + limit + extra uses offset (which is negative in this branch). Since len(results) is always positive and offset is negative, the sum will be smaller than the actual slice length, causing the condition to evaluate incorrectly. This fails to drop the extra row as intended, returning one item too many per page and breaking pagination continuity for users navigating large datasets.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/paginator.py` lines 891-892: The condition len(results) == offset + limit + extra uses offset (which is negative in this branch). Since len(results) is always positive and offset is negative, the sum will be smaller than the actual slice length, causing the condition to evaluate incorrectly. This fails to drop the extra row as intended, returning one item too many per page and breaking pagination continuity for users navigating large datasets.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

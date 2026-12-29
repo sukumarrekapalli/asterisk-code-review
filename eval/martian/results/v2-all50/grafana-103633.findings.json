@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "pkg/services/authz/rbac/service.go\n",
+    "start_line": 123,
+    "end_line": 139,
+    "issue_header": "P2 Medium \u00b7 Double Database Hit on Cache Miss",
+    "issue_content": "In the `Check` method, `getCachedIdentityPermissions` is called to check the permission cache. If the identity cache (`idCache`) misses, it hits the database to fetch user identifiers. When this happens, the code falls through to `getIdentityPermissions`, which calls `GetUserIdentifiers` again, resulting in a redundant database query for the same identity on every cache miss.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/services/authz/rbac/service.go` lines 123-139: In the `Check` method, `getCachedIdentityPermissions` is called to check the permission cache. If the identity cache (`idCache`) misses, it hits the database to fetch user identifiers. When this happens, the code falls through to `getIdentityPermissions`, which calls `GetUserIdentifiers` again, resulting in a redundant database query for the same identity on every cache miss.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]
