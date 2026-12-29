@@ -1,0 +1,44 @@
+[
+  {
+    "relevant_file": "packages/features/ee/workflows/api/scheduleEmailReminders.ts\n",
+    "start_line": 80,
+    "end_line": 87,
+    "issue_header": "P1 High \u00b7 Cancelled reminders may be rescheduled",
+    "issue_content": "The query fetching unscheduled reminders does not filter out records where cancelled is true. If a reminder is marked as cancelled but the cleanup cron has not yet deleted it, it will be picked up again and rescheduled, causing emails to be sent despite cancellation.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/ee/workflows/api/scheduleEmailReminders.ts` lines 80-87: The query fetching unscheduled reminders does not filter out records where cancelled is true. If a reminder is marked as cancelled but the cleanup cron has not yet deleted it, it will be picked up again and rescheduled, causing emails to be sent despite cancellation.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nconst unscheduledReminders = await prisma.workflowReminder.findMany({\n  where: {\n    method: WorkflowMethods.EMAIL,\n    cancelled: false,\n    scheduledDate: {\n      lte: dayjs().toISOString(),\n    },\n  },\n});\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/ee/workflows/lib/reminders/emailReminderManager.ts",
+    "start_line": 213,
+    "end_line": 223,
+    "issue_header": "P1 High \u00b7 Database record leak on immediate cancellation",
+    "issue_content": "When immediateDelete is true, the function calls the SendGrid API to cancel the email but returns early without updating the database. Since the cron job only deletes records where cancelled is true, these database entries will accumulate indefinitely and never be cleaned up.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/ee/workflows/lib/reminders/emailReminderManager.ts` lines 213-223: When immediateDelete is true, the function calls the SendGrid API to cancel the email but returns early without updating the database. Since the cron job only deletes records where cancelled is true, these database entries will accumulate indefinitely and never be cleaned up.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif (immediateDelete) {\n  await client.request({\n    url: \"/v3/user/scheduled_sends\",\n    method: \"POST\",\n    body: {\n      batch_id: referenceId,\n      status: \"cancel\",\n    },\n  });\n  // Mark as cancelled so the cron job can clean it up\n  await prisma.workflowReminder.update({\n    where: { id: reminderId },\n    data: { cancelled: true },\n  });\n  return;\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/bookings/lib/handleNewBooking.ts",
+    "start_line": 966,
+    "end_line": 972,
+    "issue_header": "P1 High \u00b7 Async reminder cancellation calls swallowed in forEach",
+    "issue_content": "The async functions deleteScheduledEmailReminder and deleteScheduledSMSReminder are invoked inside a .forEach() loop without await. This causes the promises to run concurrently while errors are silently dropped (unhandled promise rejections). Execution immediately proceeds to eventManager.reschedule() before cancellations complete, risking race conditions where the booking is rescheduled while reminders are still processing or failing.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/bookings/lib/handleNewBooking.ts` lines 966-972: The async functions deleteScheduledEmailReminder and deleteScheduledSMSReminder are invoked inside a .forEach() loop without await. This causes the promises to run concurrently while errors are silently dropped (unhandled promise rejections). Execution immediately proceeds to eventManager.reschedule() before cancellations complete, risking race conditions where the booking is rescheduled while reminders are still processing or failing.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/bookings.tsx",
+    "start_line": 488,
+    "end_line": 494,
+    "issue_header": "P1 High \u00b7 Async reminder cancellation calls swallowed in forEach",
+    "issue_content": "Identical to the handler above, async deletion functions are called in a .forEach() without await. Errors from SendGrid/Twilio API calls are lost, and the booking cancellation flow proceeds immediately. This can result in cancellation emails being sent while reminders are still active or failing silently.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/bookings.tsx` lines 488-494: Identical to the handler above, async deletion functions are called in a .forEach() without await. Errors from SendGrid/Twilio API calls are lost, and the booking cancellation flow proceeds immediately. This can result in cancellation emails being sent while reminders are still active or failing silently.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/ee/workflows/lib/reminders/smsReminderManager.ts\n",
+    "start_line": 179,
+    "end_line": 186,
+    "issue_header": "P2 Medium \u00b7 DB deletion skipped on API failure",
+    "issue_content": "If twilio.cancelSMS throws an error, the function jumps to the catch block and never executes prisma.workflowReminder.delete. This leaves a dangling reminder in the database that will never be cleaned up or rescheduled. The DB deletion should happen regardless of the external API call status.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/ee/workflows/lib/reminders/smsReminderManager.ts` lines 179-186: If twilio.cancelSMS throws an error, the function jumps to the catch block and never executes prisma.workflowReminder.delete. This leaves a dangling reminder in the database that will never be cleaned up or rescheduled. The DB deletion should happen regardless of the external API call status.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ntry {\n  if (referenceId) {\n    await twilio.cancelSMS(referenceId);\n  }\n} catch (error) {\n  console.log(`Error cancelling SMS via Twilio: ${error}`);\n} finally {\n  await prisma.workflowReminder.delete({\n    where: {\n      id: reminderId,\n    },\n  });\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/ee/workflows/api/scheduleEmailReminders.ts\n",
+    "start_line": 53,
+    "end_line": 77,
+    "issue_header": "P2 Medium \u00b7 Loop failure skips remaining reminders",
+    "issue_content": "The try-catch block wraps the entire for loop. If client.request fails for one reminder, the loop breaks and all subsequent reminders are skipped. They will only be retried on the next cron run. Using Promise.allSettled or per-item error handling would prevent cascading failures.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/ee/workflows/api/scheduleEmailReminders.ts` lines 53-77: The try-catch block wraps the entire for loop. If client.request fails for one reminder, the loop breaks and all subsequent reminders are skipped. They will only be retried on the next cron run. Using Promise.allSettled or per-item error handling would prevent cascading failures.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nconst workflowRemindersToDelete: Prisma.Prisma__WorkflowReminderClient<WorkflowReminder, never>[] = [];\n\nfor (const reminder of remindersToCancel) {\n  try {\n    await client.request({\n      url: \"/v3/user/scheduled_sends\",\n      method: \"POST\",\n      body: {\n        batch_id: reminder.referenceId,\n        status: \"cancel\",\n      },\n    });\n  } catch (error) {\n    console.log(`Error cancelling scheduled Email for ${reminder.id}: ${error}`);\n  }\n\n  const workflowReminderToDelete = prisma.workflowReminder.delete({\n    where: {\n      id: reminder.id,\n    },\n  });\n\n  workflowRemindersToDelete.push(workflowReminderToDelete);\n}\nawait Promise.all(workflowRemindersToDelete);\n```\n\n</details>"
+  }
+]

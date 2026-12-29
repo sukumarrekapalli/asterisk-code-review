@@ -1,0 +1,24 @@
+# Example: expose only /webhook. Adjust the class, host and TLS for your cluster.
+# GitLab must be able to reach this address: gitlab.com needs a public route, a self-hosted GitLab can use an
+# internal one. Every request without the shared secret gets 401.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: asterisk-webhook
+  namespace: asterisk
+spec:
+  ingressClassName: nginx            # or traefik
+  tls:
+    - hosts: [asterisk.example.com]
+      secretName: asterisk-tls
+  rules:
+    - host: asterisk.example.com
+      http:
+        paths:
+          - path: /webhook
+            pathType: Exact
+            backend:
+              service:
+                name: asterisk
+                port:
+                  number: 3000

@@ -1,0 +1,37 @@
+[
+  {
+    "relevant_file": "pkg/apiserver/rest/dualwriter_mode3.go\n",
+    "start_line": 106,
+    "end_line": 106,
+    "issue_header": "P1 High \u00b7 Incorrect Metrics Label",
+    "issue_content": "In the `Delete` method, `name` is passed as the `kind` parameter to `recordStorageDuration`. This will label metrics with the object name instead of the resource kind, breaking metric aggregation and dashboards.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/apiserver/rest/dualwriter_mode3.go` line 106: In the `Delete` method, `name` is passed as the `kind` parameter to `recordStorageDuration`. This will label metrics with the object name instead of the resource kind, breaking metric aggregation and dashboards.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nd.recordStorageDuration(false, mode3Str, options.Kind, method, startStorage)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "pkg/apiserver/rest/dualwriter_mode3.go\n",
+    "start_line": 166,
+    "end_line": 166,
+    "issue_header": "P1 High \u00b7 Wrong Metrics Function Called",
+    "issue_content": "Inside the async legacy deletion goroutine for `DeleteCollection`, `recordStorageDuration` is called instead of `recordLegacyDuration`. This misattributes legacy operation metrics to storage, skewing monitoring data.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/apiserver/rest/dualwriter_mode3.go` line 166: Inside the async legacy deletion goroutine for `DeleteCollection`, `recordStorageDuration` is called instead of `recordLegacyDuration`. This misattributes legacy operation metrics to storage, skewing monitoring data.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nd.recordLegacyDuration(err != nil, mode3Str, options.Kind, method, startLegacy)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "pkg/apiserver/rest/dualwriter_mode3.go\n",
+    "start_line": 45,
+    "end_line": 45,
+    "issue_header": "P1 High \u00b7 Misplaced Metrics Recording",
+    "issue_content": "In `Create`, when storage creation fails, `recordLegacyDuration` is called with `true` (success). This incorrectly records legacy metrics for a failed storage operation and will skew monitoring data. The call should be removed or corrected to record storage duration.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/apiserver/rest/dualwriter_mode3.go` line 45: In `Create`, when storage creation fails, `recordLegacyDuration` is called with `true` (success). This incorrectly records legacy metrics for a failed storage operation and will skew monitoring data. The call should be removed or corrected to record storage duration.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nd.recordStorageDuration(err != nil, mode3Str, options.Kind, method, startStorage)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "pkg/apiserver/rest/dualwriter_mode3_test.go",
+    "start_line": 63,
+    "end_line": 343,
+    "issue_header": "P1 High \u00b7 Undefined variable 'p' in multiple test functions",
+    "issue_content": "The variable 'p' is used to initialize the DualWriter on lines 63, 174, 228, 282, and 343, but it is only defined locally within TestMode3_Get (line 119). This will cause a compilation error in all other Mode3 test functions. Define 'p' at the package level or inside each test function scope.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/apiserver/rest/dualwriter_mode3_test.go` lines 63-343: The variable 'p' is used to initialize the DualWriter on lines 63, 174, 228, 282, and 343, but it is only defined locally within TestMode3_Get (line 119). This will cause a compilation error in all other Mode3 test functions. Define 'p' at the package level or inside each test function scope.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "pkg/apiserver/rest/dualwriter_mode3.go",
+    "start_line": 129,
+    "end_line": 129,
+    "issue_header": "P2 Medium \u00b7 Update error path records legacy duration for storage failure",
+    "issue_content": "When d.Storage.Update fails, line 129 incorrectly calls recordLegacyDuration. Similar to the Create error path, this misattributes unified storage errors to the legacy system, leading to inaccurate error rate metrics.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/apiserver/rest/dualwriter_mode3.go` line 129: When d.Storage.Update fails, line 129 incorrectly calls recordLegacyDuration. Similar to the Create error path, this misattributes unified storage errors to the legacy system, leading to inaccurate error rate metrics.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

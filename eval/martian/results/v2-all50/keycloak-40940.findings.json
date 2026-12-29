@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/GroupAdapter.java\n",
+    "start_line": 274,
+    "end_line": 275,
+    "issue_header": "P2 Medium \u00b7 Potential Unboxing NPE",
+    "issue_content": "The method returns `null` when `modelSupplier.get()` is null during concurrent access. If any caller unboxes this `Long` to a primitive `long`, it will throw an NPE. Verify that all callers handle nullable counts or consider returning `0L` if the contract allows.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/GroupAdapter.java` lines 274-275: The method returns `null` when `modelSupplier.get()` is null during concurrent access. If any caller unboxes this `Long` to a primitive `long`, it will throw an NPE. Verify that all callers handle nullable counts or consider returning `0L` if the contract allows.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nGroupModel model = modelSupplier.get();\nreturn model == null ? 0L : model.getSubGroupsCount();\n```\n\n</details>"
+  }
+]

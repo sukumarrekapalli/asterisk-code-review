@@ -1,0 +1,23 @@
+[
+  {
+    "relevant_file": "tests/snuba/api/endpoints/test_organization_events_stats.py",
+    "start_line": 3559,
+    "end_line": 3567,
+    "issue_header": "P1 High \u00b7 Crash in test setup due to using self.user before assignment",
+    "issue_content": "In setUp, self.login_as(user=self.user) and self.authed_user = self.user are called on lines 3559-3560, but self.user is not assigned until line 3567. This raises an AttributeError immediately when the test class runs, preventing all tests in this class from executing. Move self.user = self.create_user() to the beginning of setUp.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `tests/snuba/api/endpoints/test_organization_events_stats.py` lines 3559-3567: In setUp, self.login_as(user=self.user) and self.authed_user = self.user are called on lines 3559-3560, but self.user is not assigned until line 3567. This raises an AttributeError immediately when the test class runs, preventing all tests in this class from executing. Move self.user = self.create_user() to the beginning of setUp.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/api/helpers/error_upsampling.py\n",
+    "start_line": 27,
+    "end_line": 27,
+    "issue_header": "P2 Medium \u00b7 Non-deterministic Cache Key & Potential Crash",
+    "issue_content": "Using Python's built-in `hash()` for cache keys is non-deterministic across processes due to `PYTHONHASHSEED` randomization. In distributed deployments, this causes frequent cache misses and fragmentation, negating the performance optimization. Additionally, if `snuba_params.project_ids` is `None`, `sorted()` will raise a TypeError.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/helpers/error_upsampling.py` line 27: Using Python's built-in `hash()` for cache keys is non-deterministic across processes due to `PYTHONHASHSEED` randomization. In distributed deployments, this causes frequent cache misses and fragmentation, negating the performance optimization. Additionally, if `snuba_params.project_ids` is `None`, `sorted()` will raise a TypeError.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nproject_ids_str = \",\".join(map(str, snuba_params.project_ids or []))\ncache_key = f\"error_upsampling_eligible:{organization.id}:{project_ids_str}\"\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/api/helpers/error_upsampling.py\n",
+    "start_line": 137,
+    "end_line": 139,
+    "issue_header": "P2 Medium \u00b7 Incorrect Substring Match for Query Filtering",
+    "issue_content": "The `_is_error_focused_query` function uses a simple substring check (`\"event.type:error\" in query`) to determine if upsampling should apply. This will incorrectly return True for queries that explicitly exclude errors (e.g., `not event.type:error`) or contain the string as part of another context, potentially triggering upsampling on transaction-only queries.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/api/helpers/error_upsampling.py` lines 137-139: The `_is_error_focused_query` function uses a simple substring check (`\"event.type:error\" in query`) to determine if upsampling should apply. This will incorrectly return True for queries that explicitly exclude errors (e.g., `not event.type:error`) or contain the string as part of another context, potentially triggering upsampling on transaction-only queries.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nimport re\nif re.search(r\"(?:^|\\s)event\\.type:error(?:\\s|$)\", query):\n    return True\n```\n\n</details>"
+  }
+]

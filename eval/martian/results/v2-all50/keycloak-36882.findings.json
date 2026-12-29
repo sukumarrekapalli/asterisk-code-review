@@ -1,0 +1,16 @@
+[
+  {
+    "relevant_file": "quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/compatibility/CompatibilityResult.java\n",
+    "start_line": 34,
+    "end_line": 34,
+    "issue_header": "P2 Medium \u00b7 Breaking Exit Code Change",
+    "issue_content": "The constant RECREATE_UPGRADE_EXIT_CODE is changed from 4 to 3. This breaks backward compatibility for existing scripts or automation that rely on exit code 4 to detect a recreate upgrade requirement. Since this affects operational tooling, it should be documented as a breaking change or handled with deprecation warnings.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/compatibility/CompatibilityResult.java` line 34: The constant RECREATE_UPGRADE_EXIT_CODE is changed from 4 to 3. This breaks backward compatibility for existing scripts or automation that rely on exit code 4 to detect a recreate upgrade requirement. Since this affects operational tooling, it should be documented as a breaking change or handled with deprecation warnings.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nint RECREATE_UPGRADE_EXIT_CODE = 3; // Note: Previously 4, update external scripts accordingly\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/cli/command/UpdateCompatibilityCheck.java\n",
+    "start_line": 48,
+    "end_line": 48,
+    "issue_header": "P2 Medium \u00b7 Potential API Misuse",
+    "issue_content": "The code calls picocli.exit(CompatibilityResult.FEATURE_DISABLED). Standard picocli does not provide a static exit() method on CommandLine. This may cause a compilation error or unexpected behavior depending on imports. Verify if this relies on a custom helper or should use System.exit() or return the exit code directly.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/cli/command/UpdateCompatibilityCheck.java` line 48: The code calls picocli.exit(CompatibilityResult.FEATURE_DISABLED). Standard picocli does not provide a static exit() method on CommandLine. This may cause a compilation error or unexpected behavior depending on imports. Verify if this relies on a custom helper or should use System.exit() or return the exit code directly.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nSystem.exit(CompatibilityResult.FEATURE_DISABLED);\n```\n\n</details>"
+  }
+]

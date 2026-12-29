@@ -1,0 +1,16 @@
+[
+  {
+    "relevant_file": "server-spi/src/main/java/org/keycloak/models/IdentityProviderStorageProvider.java\n",
+    "start_line": 254,
+    "end_line": 254,
+    "issue_header": "P2 Medium \u00b7 Potential NPE in getLoginPredicate",
+    "issue_content": "The predicate accesses idp.getConfig().get(...) without checking if getConfig() returns null. If an IdentityProviderModel has a null config map, this will throw a NullPointerException during login IDP resolution.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `server-spi/src/main/java/org/keycloak/models/IdentityProviderStorageProvider.java` line 254: The predicate accesses idp.getConfig().get(...) without checking if getConfig() returns null. If an IdentityProviderModel has a null config map, this will throw a NullPointerException during login IDP resolution.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n.and(idp -> idp.getOrganizationId() == null || Boolean.parseBoolean(Optional.ofNullable(idp.getConfig()).map(c -> c.get(OrganizationModel.BROKER_PUBLIC)).orElse(null)))\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/organization/cache/OrganizationCacheTest.java",
+    "start_line": 381,
+    "end_line": 425,
+    "issue_header": "P2 Medium \u00b7 Hardcoded 'alias' in IDP cleanup causes test pollution or teardown failure",
+    "issue_content": "The cleanup registration on lines 381 and 425 hardcodes the string \"alias\" instead of using the dynamically created IDP's alias (`idpRep.getAlias()`). This means the test will attempt to remove a non-existent IDP named \"alias\" during teardown, leaving all 20+ created IDPs in the database and potentially causing flaky failures or data leakage into subsequent tests.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/organization/cache/OrganizationCacheTest.java` lines 381-425: The cleanup registration on lines 381 and 425 hardcodes the string \"alias\" instead of using the dynamically created IDP's alias (`idpRep.getAlias()`). This means the test will attempt to remove a non-existent IDP named \"alias\" during teardown, leaving all 20+ created IDPs in the database and potentially causing flaky failures or data leakage into subsequent tests.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

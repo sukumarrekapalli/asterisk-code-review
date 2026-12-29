@@ -1,0 +1,23 @@
+[
+  {
+    "relevant_file": "app/assets/stylesheets/common/base/header.scss\n",
+    "start_line": 21,
+    "end_line": 23,
+    "issue_header": "P1 High \u00b7 Layout Regression on .title",
+    "issue_content": "The diff removes the `float: left` rule for `.title` while keeping it as a sibling of `.contents`. Since `.contents` is now a flex container but `.title` remains outside it without flex properties, `.title` will likely lose its intended horizontal positioning or drop below other elements.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/stylesheets/common/base/header.scss` lines 21-23: The diff removes the `float: left` rule for `.title` while keeping it as a sibling of `.contents`. Since `.contents` is now a flex container but `.title` remains outside it without flex properties, `.title` will likely lose its intended horizontal positioning or drop below other elements.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n.title {\n  @include flexbox();\n  @include align-items(center);\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/stylesheets/common/base/topic.scss\n",
+    "start_line": 33,
+    "end_line": 35,
+    "issue_header": "P2 Medium \u00b7 Potential Layout Shift",
+    "issue_content": "The `margin-top: 5px` rule for `.badge-wrapper.bullet` is removed alongside a new `line-height: 1.5`. This combination may alter the vertical alignment of category badges relative to the title text. Visual regression testing across target browsers/resolutions is recommended to confirm the intended spacing is preserved.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/stylesheets/common/base/topic.scss` lines 33-35: The `margin-top: 5px` rule for `.badge-wrapper.bullet` is removed alongside a new `line-height: 1.5`. This combination may alter the vertical alignment of category badges relative to the title text. Visual regression testing across target browsers/resolutions is recommended to confirm the intended spacing is preserved.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n.badge-wrapper {\n  float: left;\n&.bullet {\n  margin-top: 5px;\n}\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/stylesheets/common/base/topic-post.scss\n",
+    "start_line": 280,
+    "end_line": 281,
+    "issue_header": "P2 Medium \u00b7 Spacing Regression on .small-action-desc",
+    "issue_content": "Padding is changed from fixed/em units with a top margin to a percentage-only horizontal padding. Combined with the removal of `margin-top`, this may cause the description text to align incorrectly or touch adjacent flex items (avatar/buttons) horizontally, breaking the intended visual rhythm.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/stylesheets/common/base/topic-post.scss` lines 280-281: Padding is changed from fixed/em units with a top margin to a percentage-only horizontal padding. Combined with the removal of `margin-top`, this may cause the description text to align incorrectly or touch adjacent flex items (avatar/buttons) horizontally, breaking the intended visual rhythm.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n.small-action-desc {\n  padding: 0.5em 1.5em 0.5em 4em;\n  margin-top: 5px;\n```\n\n</details>"
+  }
+]

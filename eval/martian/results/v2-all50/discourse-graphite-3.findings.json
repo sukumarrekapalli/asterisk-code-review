@@ -1,0 +1,23 @@
+[
+  {
+    "relevant_file": "app/models/user.rb\n",
+    "start_line": 47,
+    "end_line": 47,
+    "issue_header": "P2 Medium \u00b7 Validation Skipped on Creation",
+    "issue_content": "The condition `if: :email_changed?` prevents the custom email validator from running during initial account creation. In Rails, `email_changed?` returns false for new records, meaning blocked domains and whitelist/blacklist checks will be bypassed when users sign up.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/models/user.rb` line 47: The condition `if: :email_changed?` prevents the custom email validator from running during initial account creation. In Rails, `email_changed?` returns false for new records, meaning blocked domains and whitelist/blacklist checks will be bypassed when users sign up.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nvalidates :email, email: true, if: -> { email.present? }\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/models/blocked_email.rb\n",
+    "start_line": 14,
+    "end_line": 16,
+    "issue_header": "P2 Medium \u00b7 Race Condition on Stats Update",
+    "issue_content": "The read-modify-write pattern for `match_count` is not atomic. Concurrent requests validating the same email will read the same count, increment it locally, and save, causing lost updates.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/models/blocked_email.rb` lines 14-16: The read-modify-write pattern for `match_count` is not atomic. Concurrent requests validating the same email will read the same count, increment it locally, and save, causing lost updates.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nBlockedEmail.where(id: record.id).update_all(match_count: Arel.sql(\"match_count + 1\"), last_match_at: Time.zone.now)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "lib/validators/email_validator.rb\n",
+    "start_line": 13,
+    "end_line": 13,
+    "issue_header": "P2 Medium \u00b7 Validation Crash on Database Failure",
+    "issue_content": "BlockedEmail.should_block?(value) is called directly within the validator. If the database is unavailable or raises an exception during this call, the validation will crash with a 500 error instead of gracefully failing or allowing the user to proceed with standard validation errors.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `lib/validators/email_validator.rb` line 13: BlockedEmail.should_block?(value) is called directly within the validator. If the database is unavailable or raises an exception during this call, the validation will crash with a 500 error instead of gracefully failing or allowing the user to proceed with standard validation errors.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nbegin\n  blocked = BlockedEmail.should_block?(value)\nrescue StandardError\n  # Log error or treat as not blocked to prevent validation crash\n  blocked = false\nend\nif record.errors[attribute].blank? and blocked\n```\n\n</details>"
+  }
+]

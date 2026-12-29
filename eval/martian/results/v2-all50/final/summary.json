@@ -1,0 +1,38 @@
+{
+  "label": "v2-all50",
+  "judge": "qwen3.8:27b via <self-hosted Ollama>/v1 (reasoning_effort=none)",
+  "prs": 50,
+  "candidates": 157,
+  "judge_errors": 0,
+  "minutes_per_pr": 50.1,
+  "lost_at": {
+    "severity_gate": 10,
+    "guardrail": 3,
+    "never found": 90,
+    "dedupe": 4,
+    "verify": 4
+  },
+  "profiles": {
+    "core": {
+      "precision": 0.40522875816993464,
+      "recall": 0.3924050632911392,
+      "f1": 0.39871382636655944,
+      "fbeta": 0.39871382636655944,
+      "tp": 62,
+      "fp": 91,
+      "fn": 96,
+      "prs": 50
+    },
+    "all": {
+      "precision": 0.40522875816993464,
+      "recall": 0.3583815028901734,
+      "f1": 0.38036809815950917,
+      "fbeta": 0.38036809815950917,
+      "tp": 62,
+      "fp": 91,
+      "fn": 111,
+      "prs": 50
+    }
+  },
+  "comments_per_pr": 3.14
+}

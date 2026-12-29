@@ -1,0 +1,44 @@
+[
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts\n",
+    "start_line": 46,
+    "end_line": 48,
+    "issue_header": "P1 High \u00b7 Broken Authorization Logic",
+    "issue_content": "The `isTeamAdminOrOwner` check uses `&&` instead of `||`. This means only users who are both team admins AND owners can add guests, incorrectly blocking team admins from performing this action.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts` lines 46-48: The `isTeamAdminOrOwner` check uses `&&` instead of `||`. This means only users who are both team admins AND owners can add guests, incorrectly blocking team admins from performing this action.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nconst isTeamAdminOrOwner =\n  (await isTeamAdmin(user.id, booking.eventType?.teamId ?? 0)) ||\n  (await isTeamOwner(user.id, booking.eventType?.teamId ?? 0));\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/emails/email-manager.ts\n",
+    "start_line": 541,
+    "end_line": 545,
+    "issue_header": "P1 High \u00b7 Runtime Crash on Email Instantiation",
+    "issue_content": "`AttendeeScheduledEmail` is defined as a React function component, not a class. Instantiating it with `new` throws a TypeError at runtime. Additionally, positional arguments are passed instead of a single props object. This will crash the guest addition flow when emails are dispatched.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/emails/email-manager.ts` lines 541-545: `AttendeeScheduledEmail` is defined as a React function component, not a class. Instantiating it with `new` throws a TypeError at runtime. Additionally, positional arguments are passed instead of a single props object. This will crash the guest addition flow when emails are dispatched.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif (newGuests.includes(attendee.email)) {\n  return sendEmail(() => AttendeeScheduledEmail({ calEvent: calendarEvent, attendee }));\n} else {\n  return sendEmail(() => AttendeeAddGuestsEmail({ calEvent: calendarEvent, attendee }));\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts\n",
+    "start_line": 167,
+    "end_line": 171,
+    "issue_header": "P2 Medium \u00b7 Swallowed Email Errors",
+    "issue_content": "The `sendAddGuestsEmails` call is wrapped in a try/catch that only logs to the console. If email delivery fails, the API still returns success, leaving users unaware that guests were not notified.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts` lines 167-171: The `sendAddGuestsEmails` call is wrapped in a try/catch that only logs to the console. If email delivery fails, the API still returns success, leaving users unaware that guests were not notified.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ntry {\n  await sendAddGuestsEmails(evt, guests);\n} catch (err) {\n  console.error(\"Failed to send add-guests emails\", err);\n  throw new TRPCError({ code: \"INTERNAL_SERVER_ERROR\", message: \"guests_added_but_emails_failed\" });\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts\n",
+    "start_line": 70,
+    "end_line": 78,
+    "issue_header": "P2 Medium \u00b7 Case-Sensitive Blacklist Check",
+    "issue_content": "The blacklist emails are lowercased on line 71, but the filter on line 77 compares `guest` directly without lowercasing it. Emails with different casing will bypass the blacklist filter.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts` lines 70-78: The blacklist emails are lowercased on line 71, but the filter on line 77 compares `guest` directly without lowercasing it. Emails with different casing will bypass the blacklist filter.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nconst blacklistedGuestEmails = process.env.BLACKLISTED_GUEST_EMAILS\n  ? process.env.BLACKLISTED_GUEST_EMAILS.split(\",\").map((email) => email.toLowerCase())\n  : [];\n\nconst uniqueGuests = guests.filter(\n  (guest) =>\n    !booking.attendees.some((attendee) => guest === attendee.email) &&\n    !blacklistedGuestEmails.includes(guest.toLowerCase())\n);\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts",
+    "start_line": 158,
+    "end_line": 163,
+    "issue_header": "P2 Medium \u00b7 Incorrect credentials used for calendar updates",
+    "issue_content": "The handler fetches calendar credentials for the requesting user (`ctx.user`) instead of the booking organizer. When a non-organizer (e.g., an admin or team member) adds guests, `eventManager.updateCalendarAttendees` will use the requester's credentials, causing the update to fail or apply to the wrong calendar. Fix by passing `booking.user.credentials` or `organizer.credentials` to `getUsersCredentials`.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/bookings/addGuests.handler.ts` lines 158-163: The handler fetches calendar credentials for the requesting user (`ctx.user`) instead of the booking organizer. When a non-organizer (e.g., an admin or team member) adds guests, `eventManager.updateCalendarAttendees` will use the requester's credentials, causing the update to fail or apply to the wrong calendar. Fix by passing `booking.user.credentials` or `organizer.credentials` to `getUsersCredentials`.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/emails/templates/organizer-add-guests-email.ts",
+    "start_line": 28,
+    "end_line": 28,
+    "issue_header": "P2 Medium \u00b7 Potential TypeError on empty attendees array",
+    "issue_content": "Accessing this.calEvent.attendees[0].name will throw a TypeError if the attendees array is empty. While bookings typically have at least one attendee, malformed data or edge cases during guest addition could trigger this crash and prevent the email from generating.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/emails/templates/organizer-add-guests-email.ts` line 28: Accessing this.calEvent.attendees[0].name will throw a TypeError if the attendees array is empty. While bookings typically have at least one attendee, malformed data or edge cases during guest addition could trigger this crash and prevent the email from generating.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

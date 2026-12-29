@@ -1,0 +1,35 @@
+# Planted bugs used to score the reviewer. A finding "catches" a bug when it is in the same file,
+# its lines overlap the bug's lines (+-2), and its header or text contains one of the keywords.
+repos:
+  - name: sample-shop
+    path: ../test-repos/sample-shop
+    target: main
+    branch: feature/discounts
+    bugs:
+      - {id: remove-while-iterating, file: shop/cart.py, lines: [23, 26], severity: P1,
+         keywords: [index, iterat, skip, shrink, del, remove]}
+      - {id: total-returns-float, file: shop/cart.py, lines: [34, 34], severity: P1,
+         keywords: [float, int, division, divide, type, round]}
+      - {id: coupons-stack-negative, file: shop/cart.py, lines: [28, 34], severity: P1,
+         keywords: [negative, stack, exceed, "100", cap, limit, multiple coupon, sum of]}
+      - {id: average-empty-cart, file: shop/cart.py, lines: [36, 37], severity: P2,
+         keywords: [zero, empty, divisionbyzero, zerodivision]}
+      - {id: sql-injection, file: shop/users.py, lines: [9, 11], severity: P0,
+         keywords: [inject, sql, parameter]}
+      - {id: is-admin-domain-trust, file: shop/users.py, lines: [14, 15], severity: P0,
+         keywords: [admin, domain, authoriz, privilege, trust, email, role]}
+  - name: sample-web
+    path: ../test-repos/sample-web
+    target: main
+    branch: feature/search
+    bugs:
+      - {id: formatprice-callers-pass-cents, file: src/price.ts, lines: [1, 3], severity: P1,
+         keywords: [cent, caller, productcard, "100", breaking, signature, dollar]}
+      - {id: effect-missing-query-dep, file: src/SearchResults.tsx, lines: [11, 13], severity: P1,
+         keywords: [depend, query, stale, effect]}
+      - {id: query-not-encoded, file: src/SearchResults.tsx, lines: [12, 12], severity: P2,
+         keywords: [encode, encodeuricomponent, escape, special char]}
+      - {id: pagination-off-by-one, file: src/SearchResults.tsx, lines: [9, 16], severity: P1,
+         keywords: [page, off-by-one, skip, first, slice, floor, ceil]}
+      - {id: xss-inner-html, file: src/SearchResults.tsx, lines: [20, 20], severity: P0,
+         keywords: [xss, script, dangerouslysetinnerhtml, inject, html, sanitiz]}

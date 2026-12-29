@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "packages/features/ee/workflows/api/scheduleSMSReminders.ts\n",
+    "start_line": 30,
+    "end_line": 45,
+    "issue_header": "P1 High \u00b7 Incorrect OR condition scope in deleteMany",
+    "issue_content": "The `method: WorkflowMethods.SMS` filter is nested inside the first object of the `OR` array. This causes the query to delete any workflow reminder with `retryCount > 1`, regardless of its notification method (e.g., Email or Push). It should be placed outside the `OR` to apply to all conditions.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/ee/workflows/api/scheduleSMSReminders.ts` lines 30-45: The `method: WorkflowMethods.SMS` filter is nested inside the first object of the `OR` array. This causes the query to delete any workflow reminder with `retryCount > 1`, regardless of its notification method (e.g., Email or Push). It should be placed outside the `OR` to apply to all conditions.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nwhere: {\n  method: WorkflowMethods.SMS,\n  OR: [\n    {\n      scheduledDate: {\n        lte: dayjs().toISOString(),\n      },\n    },\n    {\n      retryCount: {\n        gt: 1,\n      },\n    },\n  ],\n}\n```\n\n</details>"
+  }
+]

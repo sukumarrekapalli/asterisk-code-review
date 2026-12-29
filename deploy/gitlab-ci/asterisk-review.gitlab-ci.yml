@@ -1,0 +1,42 @@
+# Run Asterisk as a GitLab CI job instead of a webhook server: no inbound route needed.
+# Include it from a project's .gitlab-ci.yml:
+#   include:
+#     - remote: https://raw.githubusercontent.com/sukumarrekapalli/asterisk-code-review/main/deploy/gitlab-ci/asterisk-review.gitlab-ci.yml
+# Needs a masked, protected CI/CD variable ASTERISK_GITLAB_TOKEN (the bot user's api token), a runner that can reach your
+# model server, and ASTERISK_MODEL / ASTERISK_MODEL_BASE_URL set as CI/CD variables (defaults below).
+# Slash commands in MR comments (/review) do not work in this mode; reviews run on every MR pipeline.
+asterisk-review:
+  stage: test
+  image:
+    name: ghcr.io/sukumarrekapalli/asterisk-code-review:latest
+    entrypoint: [""]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  allow_failure: true                                   # a review never blocks a merge
+  resource_group: asterisk-review-$CI_MERGE_REQUEST_IID
+  interruptible: true
+  timeout: 30m
+  variables:
+    ASTERISK_MODEL: "openai/qwen3.6"
+    ASTERISK_MODEL_BASE_URL: "http://ollama:11434/v1"
+    CONFIG__GIT_PROVIDER: "gitlab"
+    GITLAB__URL: "$CI_SERVER_URL"
+    GITLAB__AUTH_TYPE: "private_token"
+    GITLAB__PERSONAL_ACCESS_TOKEN: $ASTERISK_GITLAB_TOKEN
+    CONFIG__MODEL: $ASTERISK_MODEL
+    OPENAI__API_BASE: $ASTERISK_MODEL_BASE_URL
+    OPENAI__KEY: "none"
+    CONFIG__FALLBACK_MODELS: "[]"
+    CONFIG__CUSTOM_MODEL_MAX_TOKENS: "65536"
+    CONFIG__AI_TIMEOUT: "600"
+    LITELLM_OFFLINE_MODE: "true"
+    PR_REVIEWER__REQUIRE_MERGE_RECOMMENDATION: "true"
+    STACK_REVIEW__ENABLED: "true"
+    STACK_REVIEW__REVIEW_PASSES: "2"
+    STACK_REVIEW__HUNT: "true"
+    STACK_REVIEW__VERIFY_MODE: "refute"
+    STACK_REVIEW__MIN_SEVERITY: "P2"
+    STACK_REVIEW__MAX_COMMENTS: "12"
+    STACK_REVIEW__CODE_CONTEXT: "true"
+  script:
+    - cd /app && python pr_agent/cli.py --pr_url "$CI_MERGE_REQUEST_PROJECT_URL/-/merge_requests/$CI_MERGE_REQUEST_IID" review

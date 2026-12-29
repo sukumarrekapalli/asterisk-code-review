@@ -1,0 +1,16 @@
+[
+  {
+    "relevant_file": "src/sentry/monitors/logic/incident_occurrence.py\n",
+    "start_line": 160,
+    "end_line": 168,
+    "issue_header": "P2 Medium \u00b7 Incorrect config returned in context",
+    "issue_content": "The function modifies `config` to update the schedule type display name, but the return dictionary incorrectly uses `monitor_environment.monitor.config` instead of the modified `config`. This results in the raw schedule type being stored instead of the human-readable display name.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/monitors/logic/incident_occurrence.py` lines 160-168: The function modifies `config` to update the schedule type display name, but the return dictionary incorrectly uses `monitor_environment.monitor.config` instead of the modified `config`. This results in the raw schedule type being stored instead of the human-readable display name.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nconfig = monitor_environment.monitor.config.copy()\nif \"schedule_type\" in config:\n    config[\"schedule_type\"] = monitor_environment.monitor.get_schedule_type_display()\n\nreturn {\n    ...\n    \"config\": config,\n    ...\n}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/monitors/logic/incident_occurrence.py\n",
+    "start_line": 67,
+    "end_line": 67,
+    "issue_header": "P2 Medium \u00b7 Potential crash on deleted environment",
+    "issue_content": "`monitor_env.get_environment()` can return `None` if the associated environment was deleted. Calling `.name` on it will raise an AttributeError, crashing the incident creation flow.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/monitors/logic/incident_occurrence.py` line 67: `monitor_env.get_environment()` can return `None` if the associated environment was deleted. Calling `.name` on it will raise an AttributeError, crashing the incident creation flow.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nvalue=getattr(monitor_env.get_environment(), 'name', 'Unknown'),\n```\n\n</details>"
+  }
+]

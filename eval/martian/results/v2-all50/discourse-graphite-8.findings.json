@@ -1,0 +1,65 @@
+[
+  {
+    "relevant_file": "app/controllers/admin/groups_controller.rb\n",
+    "start_line": 38,
+    "end_line": 38,
+    "issue_header": "P1 High \u00b7 Visibility Toggle Bug",
+    "issue_content": "The update action forces the group's visibility to false when the 'visible' parameter is omitted from the request. Comparing nil to \"true\" evaluates to false, unintentionally hiding groups on every update that doesn't explicitly send visible=true.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/controllers/admin/groups_controller.rb` line 38: The update action forces the group's visibility to false when the 'visible' parameter is omitted from the request. Comparing nil to \"true\" evaluates to false, unintentionally hiding groups on every update that doesn't explicitly send visible=true.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ngroup.visible = params[:visible].to_s == \"true\" if params.key?(:visible)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/controllers/admin/groups_controller.rb\n",
+    "start_line": 71,
+    "end_line": 71,
+    "issue_header": "P1 High \u00b7 Crash on Array Input",
+    "issue_content": "The add_members action calls .split(\",\") directly on params[:usernames]. If the request sends usernames as an array (common in Rails forms or certain AJAX payloads), this will raise a NoMethodError and crash the request.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/controllers/admin/groups_controller.rb` line 71: The add_members action calls .split(\",\") directly on params[:usernames]. If the request sends usernames as an array (common in Rails forms or certain AJAX payloads), this will raise a NoMethodError and crash the request.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nArray(usernames).flatten.join(\",\").split(\",\").each do |username|\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/controllers/groups_controller.rb",
+    "start_line": 22,
+    "end_line": 26,
+    "issue_header": "P1 High \u00b7 ArgumentError crash on negative limit parameter",
+    "issue_content": "If params[:limit] is a negative number (e.g., -1), (params[:limit] || 50).to_i evaluates to that negative value. Rails' ActiveRecord#limit raises an ArgumentError when given a negative integer, crashing the request. The limit should be clamped to >= 0 or validated before use.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/controllers/groups_controller.rb` lines 22-26: If params[:limit] is a negative number (e.g., -1), (params[:limit] || 50).to_i evaluates to that negative value. Rails' ActiveRecord#limit raises an ArgumentError when given a negative integer, crashing the request. The limit should be clamped to >= 0 or validated before use.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/javascripts/discourse/models/group.js",
+    "start_line": 81,
+    "end_line": 84,
+    "issue_header": "P1 High \u00b7 TypeError crash when destroying a group without an ID",
+    "issue_content": "The destroy method returns undefined if this.get('id') is falsy. The caller in admin-group.js.es6 line 100 chains .then() directly on the return value, causing a TypeError crash when attempting to delete a new or corrupted group instance. It should return Ember.RSVP.resolve() or guard the caller's promise chain.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/javascripts/discourse/models/group.js` lines 81-84: The destroy method returns undefined if this.get('id') is falsy. The caller in admin-group.js.es6 line 100 chains .then() directly on the return value, causing a TypeError crash when attempting to delete a new or corrupted group instance. It should return Ember.RSVP.resolve() or guard the caller's promise chain.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/javascripts/admin/templates/group_member.hbs",
+    "start_line": 1,
+    "end_line": 1,
+    "issue_header": "P1 High \u00b7 Incorrect property access in itemView template",
+    "issue_content": "The template references {{member.username}} and passes {{action \"removeMember\" member}}, but when used with itemView=\"group-member\" in the parent {{#each}} helper, Ember binds the current iteration item to `content`, not `member`. This causes `member` to be undefined, resulting in blank usernames and a non-functional remove button. It should use {{content.username}} or the parent helper should switch to the as |member| syntax.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/javascripts/admin/templates/group_member.hbs` line 1: The template references {{member.username}} and passes {{action \"removeMember\" member}}, but when used with itemView=\"group-member\" in the parent {{#each}} helper, Ember binds the current iteration item to `content`, not `member`. This causes `member` to be undefined, resulting in blank usernames and a non-functional remove button. It should use {{content.username}} or the parent helper should switch to the as |member| syntax.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/javascripts/admin/controllers/admin-group.js.es6\n",
+    "start_line": 13,
+    "end_line": 13,
+    "issue_header": "P2 Medium \u00b7 Pagination Off-by-One",
+    "issue_content": "The totalPages calculation overcounts by 1 when user_count is an exact multiple of the limit. This causes the UI to display a final empty page for groups with exactly N members where N matches the page size multiplier.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/javascripts/admin/controllers/admin-group.js.es6` line 13: The totalPages calculation overcounts by 1 when user_count is an exact multiple of the limit. This causes the UI to display a final empty page for groups with exactly N members where N matches the page size multiplier.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nreturn Math.ceil(this.get(\"user_count\") / this.get(\"limit\"));\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/javascripts/discourse/models/group.js\n",
+    "start_line": 21,
+    "end_line": 21,
+    "issue_header": "P2 Medium \u00b7 Broken Async Return Value",
+    "issue_content": "findMembers returns undefined when the group name is empty instead of a resolved promise. Callers expecting a promise chain (like route setup) will fail or behave unpredictably when this method is invoked on a new group.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/javascripts/discourse/models/group.js` line 21: findMembers returns undefined when the group name is empty instead of a resolved promise. Callers expecting a promise chain (like route setup) will fail or behave unpredictably when this method is invoked on a new group.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif (Em.isEmpty(this.get('name'))) { return Ember.RSVP.resolve([]); }\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/javascripts/admin/routes/admin_group_route.js",
+    "start_line": 13,
+    "end_line": 13,
+    "issue_header": "P2 Medium \u00b7 Race condition causes blank UI due to ignored async return value",
+    "issue_content": "setupController calls model.findMembers() but ignores the returned promise. In Ember, this means the route renders immediately before the AJAX request resolves. Templates relying on model.members will see undefined initially, causing a flash of empty content or potential errors if accessed synchronously. The promise should be returned from afterModel or handled with loading/ready states.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/javascripts/admin/routes/admin_group_route.js` line 13: setupController calls model.findMembers() but ignores the returned promise. In Ember, this means the route renders immediately before the AJAX request resolves. Templates relying on model.members will see undefined initially, causing a flash of empty content or potential errors if accessed synchronously. The promise should be returned from afterModel or handled with loading/ready states.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "app/assets/javascripts/discourse/routes/group-members.js.es6",
+    "start_line": 11,
+    "end_line": 11,
+    "issue_header": "P2 Medium \u00b7 Race condition causes blank UI due to ignored async return value",
+    "issue_content": "Identical to the admin route above. Calling model.findMembers() in setupController without returning it breaks Ember's async rendering contract, leading to premature template rendering with undefined members data until the background AJAX call completes.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `app/assets/javascripts/discourse/routes/group-members.js.es6` line 11: Identical to the admin route above. Calling model.findMembers() in setupController without returning it breaks Ember's async rendering contract, leading to premature template rendering with undefined members data until the background AJAX call completes.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

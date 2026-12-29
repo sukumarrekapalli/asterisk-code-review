@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "packages/features/auth/lib/next-auth-options.ts\n",
+    "start_line": 148,
+    "end_line": 156,
+    "issue_header": "P2 Medium \u00b7 Race Condition on Code Consumption",
+    "issue_content": "Concurrent login attempts using different valid backup codes will read the same decrypted array, modify a different index to null, and overwrite each other's updates. This leaves both codes valid, violating the one-time-use guarantee of backup codes.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/auth/lib/next-auth-options.ts` lines 148-156: Concurrent login attempts using different valid backup codes will read the same decrypted array, modify a different index to null, and overwrite each other's updates. This leaves both codes valid, violating the one-time-use guarantee of backup codes.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "pkg/services/cleanup/cleanup.go\n",
+    "start_line": 77,
+    "end_line": 77,
+    "issue_header": "P2 Medium \u00b7 Hardcoded Cleanup Interval",
+    "issue_content": "The cleanup ticker interval is hardcoded to 1 minute, changing it from the previous 10-minute default. This significantly increases the frequency of database queries and may impact performance or lock contention. It should either be configurable via settings or explicitly documented as an intentional operational change.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `pkg/services/cleanup/cleanup.go` line 77: The cleanup ticker interval is hardcoded to 1 minute, changing it from the previous 10-minute default. This significantly increases the frequency of database queries and may impact performance or lock contention. It should either be configurable via settings or explicitly documented as an intentional operational change.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nticker := time.NewTicker(time.Minute * 10)\n```\n\n</details>"
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "relevant_file": "src/sentry/spans/consumers/process/flusher.py\n",
+    "start_line": 215,
+    "end_line": 216,
+    "issue_header": "P2 Medium \u00b7 Health check only on submission",
+    "issue_content": "`_ensure_processes_alive()` is only called in `submit()`. If the consumer temporarily stops receiving messages, dead or hung flusher processes will not be restarted until new traffic arrives. This should also run in `poll()` to ensure timely detection and recovery.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/spans/consumers/process/flusher.py` lines 215-216: `_ensure_processes_alive()` is only called in `submit()`. If the consumer temporarily stops receiving messages, dead or hung flusher processes will not be restarted until new traffic arrives. This should also run in `poll()` to ensure timely detection and recovery.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ndef poll(self) -> None:\n    self.next_step.poll()\n    self._ensure_processes_alive()\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "tests/sentry/spans/consumers/process/test_consumer.py",
+    "start_line": 15,
+    "end_line": 62,
+    "issue_header": "P2 Medium \u00b7 Patched time.sleep breaks multiprocessed flusher synchronization in test",
+    "issue_content": "Line 15 patches time.sleep to a no-op, but line 62 relies on it to wait for the newly multiprocessed flusher to finish processing after a drift change. Because the sleep is disabled, the test proceeds to step.join() and assertions before background processes complete, causing flaky failures or false positives.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `tests/sentry/spans/consumers/process/test_consumer.py` lines 15-62: Line 15 patches time.sleep to a no-op, but line 62 relies on it to wait for the newly multiprocessed flusher to finish processing after a drift change. Because the sleep is disabled, the test proceeds to step.join() and assertions before background processes complete, causing flaky failures or false positives.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

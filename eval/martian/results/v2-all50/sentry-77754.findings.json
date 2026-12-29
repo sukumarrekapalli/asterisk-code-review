@@ -1,0 +1,16 @@
+[
+  {
+    "relevant_file": "src/sentry/integrations/services/assignment_source.py",
+    "start_line": 31,
+    "end_line": 35,
+    "issue_header": "P1 High \u00b7 Silent deserialization failure breaks cycle detection for JSON payloads",
+    "issue_content": "When webhook data is parsed from JSON, the `queued` datetime field becomes a string. Passing this to `cls(**input_dict)` raises a `TypeError`, which is caught and returns `None`. This silently disables cycle detection for any integration that includes a timestamp in its payload, allowing the exact sync cycles the PR aims to prevent.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/integrations/services/assignment_source.py` lines 31-35: When webhook data is parsed from JSON, the `queued` datetime field becomes a string. Passing this to `cls(**input_dict)` raises a `TypeError`, which is caught and returns `None`. This silently disables cycle detection for any integration that includes a timestamp in its payload, allowing the exact sync cycles the PR aims to prevent.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/integrations/mixins/issues.py\n",
+    "start_line": 411,
+    "end_line": 418,
+    "issue_header": "P2 Medium \u00b7 Abstract method signature change requires subclass verification",
+    "issue_content": "The abstract method sync_status_outbound now includes an assignment_source parameter. While subclasses using **kwargs will handle this gracefully, any concrete implementation that strictly matches the old signature without accepting extra keyword arguments will raise a TypeError when instantiated or called. Verify all integration implementations are updated to accept this parameter.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/integrations/mixins/issues.py` lines 411-418: The abstract method sync_status_outbound now includes an assignment_source parameter. While subclasses using **kwargs will handle this gracefully, any concrete implementation that strictly matches the old signature without accepting extra keyword arguments will raise a TypeError when instantiated or called. Verify all integration implementations are updated to accept this parameter.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

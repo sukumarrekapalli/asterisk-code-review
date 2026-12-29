@@ -1,0 +1,23 @@
+[
+  {
+    "relevant_file": "src/sentry/integrations/github/integration.py\n",
+    "start_line": 423,
+    "end_line": 429,
+    "issue_header": "P1 High \u00b7 GitHub Token Response Parsing Fails with JSON",
+    "issue_content": "The code uses `parse_qsl` to parse the response from GitHub's `/login/oauth/access_token` endpoint. GitHub's API defaults to returning JSON responses unless explicitly requested otherwise. Using `parse_qsl` on a JSON string will fail to extract the `access_token`, causing valid installations to silently fail with an \"Invalid installation request\" error.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/integrations/github/integration.py` lines 423-429: The code uses `parse_qsl` to parse the response from GitHub's `/login/oauth/access_token` endpoint. GitHub's API defaults to returning JSON responses unless explicitly requested otherwise. Using `parse_qsl` on a JSON string will fail to extract the `access_token`, causing valid installations to silently fail with an \"Invalid installation request\" error.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nreq = safe_urlopen(url=ghip.get_oauth_access_token_url(), data=data)\n\ntry:\n    body = safe_urlread(req).decode(\"utf-8\")\n    # GitHub defaults to JSON; handle both formats safely\n    if body.strip().startswith(\"{\"):\n        payload = json.loads(body)\n    else:\n        payload = dict(parse_qsl(body))\nexcept Exception:\n    payload = {}\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/integrations/github/integration.py\n",
+    "start_line": 501,
+    "end_line": 505,
+    "issue_header": "P2 Medium \u00b7 Potential KeyError on Missing Metadata",
+    "issue_content": "The code directly accesses `integration.metadata[\"sender\"][\"login\"]` without checking if the keys exist. If an integration was created via API or a malformed webhook, this will raise a KeyError and crash the installation flow with a 500 error instead of showing the user-friendly error page.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/integrations/github/integration.py` lines 501-505: The code directly accesses `integration.metadata[\"sender\"][\"login\"]` without checking if the keys exist. If an integration was created via API or a malformed webhook, this will raise a KeyError and crash the installation flow with a 500 error instead of showing the user-friendly error page.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nsender_login = integration.metadata.get(\"sender\", {}).get(\"login\")\nif not sender_login or pipeline.fetch_state(\"github_authenticated_user\") != sender_login:\n    return error(request, self.active_organization)\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/integrations/github/integration.py",
+    "start_line": 434,
+    "end_line": 436,
+    "issue_header": "P2 Medium \u00b7 Potential unhandled exception during user info fetch",
+    "issue_content": "get_user_info() is called without a try/except block. If the GitHub API call fails (e.g., network timeout, rate limit, or invalid token), it will raise an exception and result in a 500 error instead of a user-friendly failure page. This should be wrapped in a try/except that returns the standard error response to maintain consistent UX during OAuth flow failures.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/integrations/github/integration.py` lines 434-436: get_user_info() is called without a try/except block. If the GitHub API call fails (e.g., network timeout, rate limit, or invalid token), it will raise an exception and result in a 500 error instead of a user-friendly failure page. This should be wrapped in a try/except that returns the standard error response to maintain consistent UX during OAuth flow failures.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\ntry:\n    authenticated_user_info = get_user_info(payload[\"access_token\"])\nexcept Exception:\n    return error(request, self.active_organization)\nif \"login\" not in authenticated_user_info:\n    return error(request, self.active_organization)\n```\n\n</details>"
+  }
+]

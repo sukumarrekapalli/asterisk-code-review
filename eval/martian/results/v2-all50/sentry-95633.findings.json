@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "src/sentry/remote_subscriptions/consumers/queue_consumer.py\n",
+    "start_line": 132,
+    "end_line": 240,
+    "issue_header": "P1 High \u00b7 Broken Queue Shutdown Mechanism",
+    "issue_content": "The code uses `queue.ShutDown` (line 132) and `q.shutdown()` (line 238), neither of which exist in Python's standard `queue` module. This will raise `NameError` and `AttributeError` respectively, crashing worker threads and preventing graceful shutdown. Additionally, setting `worker.shutdown = True` does not unblock threads waiting on `queue.get()`, causing the consumer to hang indefinitely on shutdown.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/remote_subscriptions/consumers/queue_consumer.py` lines 132-240: The code uses `queue.ShutDown` (line 132) and `q.shutdown()` (line 238), neither of which exist in Python's standard `queue` module. This will raise `NameError` and `AttributeError` respectively, crashing worker threads and preventing graceful shutdown. Additionally, setting `worker.shutdown = True` does not unblock threads waiting on `queue.get()`, causing the consumer to hang indefinitely on shutdown.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nwork_item = self.work_queue.get(timeout=0.5)\n    except queue.Empty:\n        if self.shutdown:\n            break\n```\n\n</details>"
+  }
+]

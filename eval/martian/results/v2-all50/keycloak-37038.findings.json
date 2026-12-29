@@ -1,0 +1,16 @@
+[
+  {
+    "relevant_file": "tests/base/src/test/java/org/keycloak/tests/admin/authz/fgap/GroupResourceTypeEvaluationTest.java",
+    "start_line": 92,
+    "end_line": 92,
+    "issue_header": "P2 Medium \u00b7 Potential IndexOutOfBoundsException on user search",
+    "issue_content": "Calling .get(0) on the result of realm.admin().users().search(\"myadmin\") will throw an IndexOutOfBoundsException if the search returns an empty list. This crashes the test setup instead of failing gracefully or indicating a missing test fixture. The same pattern appears at line 110.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `tests/base/src/test/java/org/keycloak/tests/admin/authz/fgap/GroupResourceTypeEvaluationTest.java` line 92: Calling .get(0) on the result of realm.admin().users().search(\"myadmin\") will throw an IndexOutOfBoundsException if the search returns an empty list. This crashes the test setup instead of failing gracefully or indicating a missing test fixture. The same pattern appears at line 110.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "tests/base/src/test/java/org/keycloak/tests/admin/authz/fgap/GroupResourceTypeEvaluationTest.java",
+    "start_line": 152,
+    "end_line": 152,
+    "issue_header": "P2 Medium \u00b7 Empty payload may bypass authorization check",
+    "issue_content": "Passing an empty list to the roles endpoint (add(List.of())) often results in a 204 OK response without triggering authorization checks, as there is no work to perform. This causes the test to hit fail(\"Expected Exception wasn't thrown.\") or incorrectly verify authz logic depending on the server version's handling of empty payloads.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `tests/base/src/test/java/org/keycloak/tests/admin/authz/fgap/GroupResourceTypeEvaluationTest.java` line 152: Passing an empty list to the roles endpoint (add(List.of())) often results in a 204 OK response without triggering authorization checks, as there is no work to perform. This causes the test to hit fail(\"Expected Exception wasn't thrown.\") or incorrectly verify authz logic depending on the server version's handling of empty payloads.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

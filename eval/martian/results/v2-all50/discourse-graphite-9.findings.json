@@ -1,0 +1,9 @@
+[
+  {
+    "relevant_file": "config/initializers/i18n.rb\n",
+    "start_line": 12,
+    "end_line": 23,
+    "issue_header": "P1 High \u00b7 Breaks I18n Fallback Contract via Hash Inheritance",
+    "issue_content": "FallbackLocaleList inherits from Hash, which overrides standard array-like methods (each, to_a, include?) to iterate over hash keys/values instead of the computed fallback chain. This breaks compatibility with I18n::Backend::Fallbacks and any code expecting I18n.fallbacks to behave as a locale list, potentially causing silent failures or crashes during translation lookups.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `config/initializers/i18n.rb` lines 12-23: FallbackLocaleList inherits from Hash, which overrides standard array-like methods (each, to_a, include?) to iterate over hash keys/values instead of the computed fallback chain. This breaks compatibility with I18n::Backend::Fallbacks and any code expecting I18n.fallbacks to behave as a locale list, potentially causing silent failures or crashes during translation lookups.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

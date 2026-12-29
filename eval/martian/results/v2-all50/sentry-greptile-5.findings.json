@@ -1,0 +1,79 @@
+[
+  {
+    "relevant_file": "static/app/views/explore/contexts/pageParamsContext/aggregateFields.tsx",
+    "start_line": 115,
+    "end_line": 120,
+    "issue_header": "P1 High \u00b7 Incorrect type guard causes URL parameter serialization failure",
+    "issue_content": "The condition on line 115 checks `isBaseVisualize(aggregateField)`, but `aggregateFields` is populated with `Visualize` instances that use the new `yAxis` property (verified by `isVisualize`). Because `isBaseVisualize` looks for `yAxes`, it returns false for valid `Visualize` objects. The code then falls through to line 119, which calls `JSON.stringify(aggregateField)` on a class instance, producing malformed URL query parameters (e.g., `[object Object]`) instead of the expected visualization configuration JSON.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `static/app/views/explore/contexts/pageParamsContext/aggregateFields.tsx` lines 115-120: The condition on line 115 checks `isBaseVisualize(aggregateField)`, but `aggregateFields` is populated with `Visualize` instances that use the new `yAxis` property (verified by `isVisualize`). Because `isBaseVisualize` looks for `yAxes`, it returns false for valid `Visualize` objects. The code then falls through to line 119, which calls `JSON.stringify(aggregateField)` on a class instance, producing malformed URL query parameters (e.g., `[object Object]`) instead of the expected visualization configuration JSON.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "static/app/views/explore/contexts/pageParamsContext/index.tsx",
+    "start_line": 375,
+    "end_line": 376,
+    "issue_header": "P1 High \u00b7 Incomplete refactor leaves stale property access 'yAxes'",
+    "issue_content": "Line 376 uses `.flatMap(visualize => visualize.yAxes)`, while lines 125 and 361, along with all updated test instantiations in `index.spec.tsx`, use `.map(visualize => visualize.yAxis)`. This indicates an incomplete refactor where the writable params type was likely updated to use a single `yAxis` string. Accessing `yAxes` will return `undefined` at runtime, causing field reference tracking to fail silently or throw when processing writable page parameters. Change `.flatMap(visualize => visualize.yAxes)` to `.map(visualize => visualize.yAxis)`.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `static/app/views/explore/contexts/pageParamsContext/index.tsx` lines 375-376: Line 376 uses `.flatMap(visualize => visualize.yAxes)`, while lines 125 and 361, along with all updated test instantiations in `index.spec.tsx`, use `.map(visualize => visualize.yAxis)`. This indicates an incomplete refactor where the writable params type was likely updated to use a single `yAxis` string. Accessing `yAxes` will return `undefined` at runtime, causing field reference tracking to fail silently or throw when processing writable page parameters. Change `.flatMap(visualize => visualize.yAxes)` to `.map(visualize => visualize.yAxis)`.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/replays/endpoints/project_replay_summarize_breadcrumbs.py",
+    "start_line": 107,
+    "end_line": 120,
+    "issue_header": "P1 High \u00b7 Misaligned and truncated error data due to incorrect dict iteration",
+    "issue_content": "nodestore.backend.get_multi(node_ids) returns a dictionary keyed by node ID. Using zip(error_ids, events.values()) pairs IDs with values by position rather than by key. If any nodes are missing from the store (e.g., purged or not yet written), events.values() will be shorter than error_ids, causing zip to silently truncate the list and drop remaining error events. This results in incomplete or incorrect replay summaries without raising an error. Fix by iterating over error_ids and looking up data via events.get(Event.generate_node_id(project_id, event_id)).\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/replays/endpoints/project_replay_summarize_breadcrumbs.py` lines 107-120: nodestore.backend.get_multi(node_ids) returns a dictionary keyed by node ID. Using zip(error_ids, events.values()) pairs IDs with values by position rather than by key. If any nodes are missing from the store (e.g., purged or not yet written), events.values() will be shorter than error_ids, causing zip to silently truncate the list and drop remaining error events. This results in incomplete or incorrect replay summaries without raising an error. Fix by iterating over error_ids and looking up data via events.get(Event.generate_node_id(project_id, event_id)).\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/workflow_engine/endpoints/validators/base/detector.py",
+    "start_line": 70,
+    "end_line": 75,
+    "issue_header": "P1 High \u00b7 AttributeError on `owner.is_user` / `owner.is_team` access",
+    "issue_content": "Sentry's `ActorField` typically deserializes to a dict or an object with a `.type` attribute ('user'/'team'), not `.is_user` or `.is_team`. Accessing these attributes will raise an `AttributeError` at runtime. The code should check `owner.type == 'user'` (or `'team'`) instead. This bug exists in both the `update` and `create` methods.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/workflow_engine/endpoints/validators/base/detector.py` lines 70-75: Sentry's `ActorField` typically deserializes to a dict or an object with a `.type` attribute ('user'/'team'), not `.is_user` or `.is_team`. Accessing these attributes will raise an `AttributeError` at runtime. The code should check `owner.type == 'user'` (or `'team'`) instead. This bug exists in both the `update` and `create` methods.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "static/app/views/dashboards/widgets/tableWidget/tableWidgetVisualization.tsx",
+    "start_line": 94,
+    "end_line": 99,
+    "issue_header": "P1 High \u00b7 TypeError crash on Object.keys with undefined/null tableData or meta.fields",
+    "issue_content": "If `tableData` is null/undefined, or if `tableData.meta.fields` is missing, `Object.keys()` receives `undefined` and throws a TypeError. The optional chaining `tableData?.meta.fields` only prevents property access errors but does not guard the function argument passed to `Object.keys`. This will crash the component when rendered without valid table data.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `static/app/views/dashboards/widgets/tableWidget/tableWidgetVisualization.tsx` lines 94-99: If `tableData` is null/undefined, or if `tableData.meta.fields` is missing, `Object.keys()` receives `undefined` and throws a TypeError. The optional chaining `tableData?.meta.fields` only prevents property access errors but does not guard the function argument passed to `Object.keys`. This will crash the component when rendered without valid table data.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/issues/endpoints/browser_reporting_collector.py",
+    "start_line": 50,
+    "end_line": 60,
+    "issue_header": "P2 Medium \u00b7 Flawed mutual exclusion and presence validation for age/timestamp",
+    "issue_content": "The validators use truthiness checks (`self.initial_data.get(\"age\")`) which incorrectly bypass the constraint when `age=0`. Furthermore, because both fields are `required=False`, if a client sends a report missing *both* fields, neither validator runs and the serializer silently accepts invalid data. A `validate(self, attrs)` method is needed to enforce that at least one field is present, and `\"field\" in self.initial_data` should be used instead of truthiness checks on integers.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/issues/endpoints/browser_reporting_collector.py` lines 50-60: The validators use truthiness checks (`self.initial_data.get(\"age\")`) which incorrectly bypass the constraint when `age=0`. Furthermore, because both fields are `required=False`, if a client sends a report missing *both* fields, neither validator runs and the serializer silently accepts invalid data. A `validate(self, attrs)` method is needed to enforce that at least one field is present, and `\"field\" in self.initial_data` should be used instead of truthiness checks on integers.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "src/sentry/issues/endpoints/browser_reporting_collector.py",
+    "start_line": 108,
+    "end_line": 120,
+    "issue_header": "P2 Medium \u00b7 Silent data loss on batch validation failure",
+    "issue_content": "The loop returns a 422 response immediately upon the first invalid report, discarding all previously validated reports in that same request. This causes silent data loss for valid browser reports submitted in the same batch and violates standard batch-processing expectations where valid items should typically be processed or errors aggregated.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `src/sentry/issues/endpoints/browser_reporting_collector.py` lines 108-120: The loop returns a 422 response immediately upon the first invalid report, discarding all previously validated reports in that same request. This causes silent data loss for valid browser reports submitted in the same batch and violates standard batch-processing expectations where valid items should typically be processed or errors aggregated.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "static/app/components/feedback/feedbackSummary.tsx",
+    "start_line": 16,
+    "end_line": 18,
+    "issue_header": "P2 Medium \u00b7 Potential null reference crash on organization.features",
+    "issue_content": "useOrganization() can return null or undefined during initial page load, hydration, or on routes outside an organization context. Accessing .features directly on line 16 will throw a TypeError and crash the component tree. Add a guard like if (!organization) return null; before accessing its properties.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `static/app/components/feedback/feedbackSummary.tsx` lines 16-18: useOrganization() can return null or undefined during initial page load, hydration, or on routes outside an organization context. Accessing .features directly on line 16 will throw a TypeError and crash the component tree. Add a guard like if (!organization) return null; before accessing its properties.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "static/app/views/explore/tables/aggregateColumnEditorModal.tsx",
+    "start_line": 310,
+    "end_line": 310,
+    "issue_header": "P2 Medium \u00b7 String interpolation of undefined function name creates invalid visualization config",
+    "issue_content": "If `parsedFunction` is null or undefined (e.g., initial load, empty state, or invalid input), the template literal on line 310 evaluates to the literal string `\"undefined(value)\"`. This produces an invalid function name that will likely crash downstream parsers or leave the UI in a broken state. Add a guard `if (!parsedFunction) return;` at the start of `handleArgumentChange` or use a fallback/default function name.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `static/app/views/explore/tables/aggregateColumnEditorModal.tsx` line 310: If `parsedFunction` is null or undefined (e.g., initial load, empty state, or invalid input), the template literal on line 310 evaluates to the literal string `\"undefined(value)\"`. This produces an invalid function name that will likely crash downstream parsers or leave the UI in a broken state. Add a guard `if (!parsedFunction) return;` at the start of `handleArgumentChange` or use a fallback/default function name.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "tests/sentry/integrations/github/tasks/test_pr_comment.py",
+    "start_line": 412,
+    "end_line": 460,
+    "issue_header": "P2 Medium \u00b7 Hardcoded organization slug in test expectation causes false failures or masks real bugs",
+    "issue_content": "The expected comment body on lines 412 and 460 contains a hardcoded `organizations/foobar/issues/...` for the second issue, while the first uses `foo`. This is a copy-paste error that will cause the test to fail if the organization slug isn't exactly `\"foobar\"`, or pass incorrectly while masking actual URL generation bugs. Replace `foobar` with `{self.organization.slug}` to match the dynamic context used elsewhere in the test suite.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `tests/sentry/integrations/github/tasks/test_pr_comment.py` lines 412-460: The expected comment body on lines 412 and 460 contains a hardcoded `organizations/foobar/issues/...` for the second issue, while the first uses `foo`. This is a copy-paste error that will cause the test to fail if the organization slug isn't exactly `\"foobar\"`, or pass incorrectly while masking actual URL generation bugs. Replace `foobar` with `{self.organization.slug}` to match the dynamic context used elsewhere in the test suite.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "static/app/views/dashboards/widgetCard/chart.tsx",
+    "start_line": 164,
+    "end_line": 174,
+    "issue_header": "P2 Medium \u00b7 Silent data loss in feature flag branch",
+    "issue_content": "The feature flag path renders <TableWidgetVisualization> with hardcoded empty columns and tableData, completely ignoring the fetched result.data and result.meta. Users with this feature enabled will see an empty table instead of the expected data.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `static/app/views/dashboards/widgetCard/chart.tsx` lines 164-174: The feature flag path renders <TableWidgetVisualization> with hardcoded empty columns and tableData, completely ignoring the fetched result.data and result.meta. Users with this feature enabled will see an empty table instead of the expected data.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]

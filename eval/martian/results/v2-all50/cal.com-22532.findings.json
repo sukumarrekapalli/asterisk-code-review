@@ -1,0 +1,30 @@
+[
+  {
+    "relevant_file": "packages/app-store/googlecalendar/lib/CalendarService.ts\n",
+    "start_line": 1024,
+    "end_line": 1024,
+    "issue_header": "P1 High \u00b7 Runtime Error: Prisma `updateMany` with empty data object",
+    "issue_content": "Passing an empty object `{}` to `prisma.selectedCalendar.updateMany` will trigger a Prisma validation error because it requires at least one field to update. The comment indicates the intent is to update `updatedAt`, but no fields are provided. This will crash the availability fetch flow for Google Calendar users.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/app-store/googlecalendar/lib/CalendarService.ts` line 1024: Passing an empty object `{}` to `prisma.selectedCalendar.updateMany` will trigger a Prisma validation error because it requires at least one field to update. The comment indicates the intent is to update `updatedAt`, but no fields are provided. This will crash the availability fetch flow for Google Calendar users.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\n// Provide at least one field to update, or remove the call if not needed\nawait SelectedCalendarRepository.updateManyByCredentialId(this.credential.id, { updatedAt: new Date() });\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/features/calendar-cache/calendar-cache.repository.ts\n",
+    "start_line": 174,
+    "end_line": 182,
+    "issue_header": "P2 Medium \u00b7 Prisma throws on empty `in` array",
+    "issue_content": "If the user has no connected calendars, `credentialIds` will be an empty array. Passing `[]` to Prisma's `in` operator throws a validation error (`Argument where.credentialId.in: Given array is empty.`). A length check should guard the query.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/features/calendar-cache/calendar-cache.repository.ts` lines 174-182: If the user has no connected calendars, `credentialIds` will be an empty array. Passing `[]` to Prisma's `in` operator throws a validation error (`Argument where.credentialId.in: Given array is empty.`). A length check should guard the query.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nif (credentialIds.length === 0) return [];\n\nconst cacheStatuses = await prisma.calendarCache.groupBy({\n  by: [\"credentialId\"],\n  where: {\n    credentialId: { in: credentialIds },\n  },\n  _max: {\n    updatedAt: true,\n  },\n});\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "packages/trpc/server/routers/viewer/calendars/deleteCache.handler.ts\n",
+    "start_line": 17,
+    "end_line": 22,
+    "issue_header": "P2 Medium \u00b7 Credential ownership check ignores team credentials",
+    "issue_content": "The query filters by `userId: user.id`. If the credential belongs to a team, `credential.userId` is null, causing the lookup to fail and throwing \"Credential not found or access denied\". This breaks cache deletion for team-connected calendars.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `packages/trpc/server/routers/viewer/calendars/deleteCache.handler.ts` lines 17-22: The query filters by `userId: user.id`. If the credential belongs to a team, `credential.userId` is null, causing the lookup to fail and throwing \"Credential not found or access denied\". This breaks cache deletion for team-connected calendars.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\nA possible fix to start from:\nconst credential = await prisma.credential.findFirst({\n  where: {\n    id: credentialId,\n    OR: [{ userId: user.id }, { teamId: user.teamId }],\n  },\n});\n```\n\n</details>"
+  },
+  {
+    "relevant_file": "scripts/test-gcal-webhooks.sh",
+    "start_line": 68,
+    "end_line": 68,
+    "issue_header": "P2 Medium \u00b7 macOS-only sed syntax breaks on Linux environments",
+    "issue_content": "The command `sed -i '' -E ...` uses BSD/macOS syntax for in-place editing without a backup extension. On GNU/Linux systems, `-i` expects an optional extension argument; passing `''` causes GNU sed to interpret the subsequent `-E` flag as a file operand, resulting in a \"missing file operand\" error or unexpected behavior. This will break the script on Linux CI runners or developer machines. Fix by using `sed -i -E` (GNU compatible) or a cross-platform alternative like `perl -pi -e`.\n\n<details><summary>Prompt for your coding agent (Claude, Codex)</summary>\n\n```text\nIn `scripts/test-gcal-webhooks.sh` line 68: The command `sed -i '' -E ...` uses BSD/macOS syntax for in-place editing without a backup extension. On GNU/Linux systems, `-i` expects an optional extension argument; passing `''` causes GNU sed to interpret the subsequent `-E` flag as a file operand, resulting in a \"missing file operand\" error or unexpected behavior. This will break the script on Linux CI runners or developer machines. Fix by using `sed -i -E` (GNU compatible) or a cross-platform alternative like `perl -pi -e`.\nFix this in the smallest safe way, keep the existing behaviour otherwise, and add or update a test that fails before the fix and passes after it.\n```\n\n</details>"
+  }
+]
